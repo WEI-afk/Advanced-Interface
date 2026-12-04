@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { li, IC, Flap } from './objects.jsx'
 import * as C from './components.jsx'
+import { Composer, SAMPLE } from './Composer.jsx'
+
+const Prompt = () => <Composer sys="mf" text="Which of these is closest to the Salk courtyard? Compare the plan with the site photo." files={[SAMPLE.plan, SAMPLE.site, SAMPLE.link]} />
+const PromptSingle = () => <Composer sys="mf" multi={false} />
 
 /* Matter-of-fact · the final collection: ten components, one language.
    Information behaves like the objects that have always carried it plainly: boards that flip, receipts that print,
@@ -79,12 +83,12 @@ const LIST = [
     spec: [['Sidebar', '264 wide · items 40 high · radius 12'], ['Count', 'flap, 10 letters wide, right aligned'], ['Where', 'board, 7 letters'], ['Tabs', '4 equal segments · badge on the icon']],
   },
   {
-    id: 'text-input', n: '10', week: 10, name: 'Text input', object: 'Board + stamp + receipt',
-    line: 'The field counts on a board as you type, checks, and stamps the answer. Submitting prints a receipt of what you entered.',
-    ahead: 'Rules and length are on the board before you make a mistake.', after: 'AVAILABLE or TAKEN is stamped; the account prints as a receipt.',
-    Hero: C.SignUp,
-    more: [['Search: how many found, as you type', C.Search]],
-    spec: [['Field', '48 high · radius 12 · #141413 · 1 edge, amber when focused'], ['Count', 'flap inside the field, right'], ['Strength', 'a 5-step ruler · red under 2, amber after'], ['Stamp', 'beside the fact line']],
+    id: 'text-input', n: '10', week: 10, name: 'Text input', object: 'Tag + flap + receipt',
+    line: 'A prompt field that says what it is about to send. Each added image or link is a chip with its facts on a tag; the footer counts on a board; sending prints a receipt.',
+    ahead: 'Point at Send: "Send to Balanced · 16 words · 2 images · 1 link".', after: 'A receipt of what went, and to which model, with undo.',
+    Hero: Prompt,
+    more: [['Single line: Enter sends', PromptSingle]],
+    spec: [['Field', '640 wide · padding 12 · radius 20 · #141413 · amber edge when selected'], ['Text', 'Inter 16 / 24 · grows 1 to 8 lines'], ['Chip', '52 high · radius 12 · thumbnail 40 · fact flips in Geist Mono 11'], ['Footer', 'Add, Model 36 high · count on a 20-letter flap · Send 36, paper']],
   },
 ]
 const RULES = [['Tell ahead', 'Before you act, the thing says what will happen.'], ['Confirm after', 'After you act, it says what did, and lets you undo.'], ['Never move what you read', 'Words change in place, inside a fixed width.'], ['Quiet by default', 'Ink, paper and one amber. Objects appear only to carry a fact.']]
