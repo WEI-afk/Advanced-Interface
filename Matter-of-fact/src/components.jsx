@@ -388,7 +388,7 @@ export function CopyBtn() {
 }
 
 /* ================= 09 · Navigation =================
-   The sidebar's counts are flaps; pointing at one says what it counts. A board at the top says where you are. */
+   The sidebar's counts are flaps; pointing at one says what it counts. */
 const NAV = [
   { id: 'inbox', icon: IC.inbox, name: 'Inbox', n: '12', more: '12 NEW' }, { id: 'drafts', icon: IC.draft, name: 'Drafts', n: '3', more: '3 OPEN' },
   { id: 'sent', icon: IC.send, name: 'Sent', n: '', more: 'LAST 14:02' }, { id: 'arch', icon: IC.archive, name: 'Archive', n: '', more: '2,140' },
@@ -397,10 +397,8 @@ const TABS = [{ id: 'home', icon: IC.home, name: 'Home' }, { id: 'mail', icon: I
 export function Sidebar() {
   const [v, setV] = useState('inbox')
   const [hot, setHot] = useState(null)
-  const cur = NAV.find((x) => x.id === v)
   return (
     <nav className="nav" aria-label="Mail">
-      <div className="nav-where"><span className="dim small mono">YOU ARE IN</span><Flap board text={cur.name.toUpperCase()} len={7} /></div>
       {NAV.map((it) => (
         <button key={it.id} type="button" className={`nav-item ${v === it.id ? 'is-sel' : ''}`} aria-current={v === it.id ? 'page' : undefined}
           onPointerEnter={() => setHot(it.id)} onPointerLeave={() => setHot(null)} onFocus={() => setHot(it.id)} onBlur={() => setHot(null)} onClick={() => setV(it.id)}>

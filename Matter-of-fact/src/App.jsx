@@ -75,12 +75,12 @@ const LIST = [
     spec: [['Size', '44 high · padding 0 × 18 · radius 12 · icon 18'], ['Primary', 'paper #F4F4F2, ink'], ['Danger', '#FF5A4E outline, fills on hover'], ['Label', 'fixed to its longest face, so it never resizes']],
   },
   {
-    id: 'navigation', n: '09', week: 9, name: 'Navigation', object: 'Board',
-    line: 'The sidebar\'s counts are flaps; pointing at one says what it counts. A board at the top says where you are.',
-    ahead: 'Hover turns "12" into "12 NEW" without moving the label.', after: 'The board flips to the place you went.',
+    id: 'navigation', n: '09', week: 9, name: 'Navigation', object: 'Flap',
+    line: 'The sidebar\'s counts are flaps; pointing at one says what it counts.',
+    ahead: 'Hover turns "12" into "12 NEW" without moving the label.', after: 'The slab moves to the place you went; nothing else jumps.',
     Hero: C.Sidebar,
     more: [['Tab bar', C.TabBar]],
-    spec: [['Sidebar', '264 wide · items 40 high · radius 12'], ['Count', 'flap, 10 letters wide, right aligned'], ['Where', 'board, 7 letters'], ['Tabs', '4 equal segments · badge on the icon']],
+    spec: [['Sidebar', '264 wide · items 40 high · radius 12'], ['Count', 'flap, 10 letters wide, right aligned'], ['Tabs', '4 equal segments · badge on the icon']],
   },
   {
     id: 'text-input', n: '10', week: 10, name: 'Text input', object: 'Tag + flap + receipt',
