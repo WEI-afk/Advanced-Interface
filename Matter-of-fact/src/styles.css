@@ -102,6 +102,29 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 01 Loaders ---------- */
 .ld { display: grid; gap: 20px; width: min(560px, 100%); }
+/* counter reels */
+.reels { display: inline-flex; font: 600 1em/1 var(--mono); font-variant-numeric: tabular-nums; }
+.reels-in { display: inline-flex; gap: .06em; }
+.reel { position: relative; display: inline-block; width: .72em; height: 1.14em; overflow: hidden; border-radius: .08em; background: #070707; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.reel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.7), transparent 28%, transparent 72%, rgba(0,0,0,.7)); pointer-events: none; }
+.reel-strip { display: grid; transform: translateY(calc(var(--pos) * -1.14em)); }
+.reel-strip > span { display: block; height: 1.14em; line-height: 1.14em; text-align: center; color: var(--paper); }
+.reel.is-lead .reel-strip > span { color: #3a3a37; }
+.reel-pt { align-self: flex-end; width: .3em; text-align: center; line-height: 1.14em; color: var(--paper); }
+.pump:not(.is-run) .reel-strip { transition: transform 420ms var(--e); }
+@media (prefers-reduced-motion: reduce) { .pump .reel-strip { transition: none !important; } }
+/* the pump face: two windows that count together, the fixed rate printed beside them */
+.pump-face { display: grid; grid-template-columns: auto auto 1fr; align-items: end; gap: 12px 28px; padding: 18px 20px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.pump-win { display: grid; gap: 6px; }
+.pump-k { font: 500 11px/14px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.pump-v { display: inline-flex; align-items: flex-end; gap: 8px; font-size: 32px; }
+.pump-win.is-main .pump-v { font-size: 52px; }
+.pump-v small { padding-bottom: .2em; font: 500 14px/1 Inter, sans-serif; color: var(--dim); }
+.pump-of { font-size: 12px; line-height: 16px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.pump-rate { display: grid; gap: 6px; justify-self: end; text-align: right; padding-bottom: 2px; }
+.pump-r { font: 500 15px/20px var(--mono); color: var(--text); }
+.pump .ld-facts { display: flex; justify-content: space-between; gap: 16px; padding: 0; }
+@media (max-width: 520px) { .pump-face { grid-template-columns: auto 1fr; } .pump-rate { grid-column: 1 / -1; justify-self: start; text-align: left; } .pump-win.is-main .pump-v { font-size: 40px; } }
 .ld-board { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .ld-head { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
 .ld-pct { display: inline-flex; align-items: baseline; gap: 2px; font: 600 56px/56px Inter, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

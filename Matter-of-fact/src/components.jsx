@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { li, IC, Flap, Fact, usePrinter, Slips, Stamp, Tag, useLinger, Ruler, now } from './objects.jsx'
+import { li, IC, Flap, Fact, usePrinter, Slips, Stamp, Tag, useLinger, Ruler, now, Reels } from './objects.jsx'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 /* One concept, ten formats. Every component tells you what will happen before you act and what happened after,
    but each one says it in the format its own information calls for. The reason for each format is written above it. */
 
-/* ================= 01 · Loaders · number + ruler =================
-   Progress is a measurement, so it is read like one: a number in tabular figures (it never changes width while it counts)
-   and a ruler with ticks, so the eye can judge what is left. Time left is stated. When it ends, the place you were
-   watching becomes the answer: what arrived and where, with undo. */
+/* ================= 01 · Loaders · pump counter =================
+   A fuel pump is the most trusted progress display in daily life: two wheels count together, what you got and what it
+   costs, and a fixed rate is printed under them. An upload has the same three facts: MB sent, seconds left, and the rate
+   that ties them. So the readout is counter wheels. The last wheel spins at the speed of the transfer, so you can see
+   the rate, and the seconds wheel turns backwards because time is running out. A carry rolls the next wheel, as on a
+   real counter. The ruler under it keeps the share of the whole in view. Nothing in it is decoration: stop the motion and
+   every number is still there. When it ends, the place you were watching becomes the answer: what arrived and where. */
 const FILES = [['brief.pdf', '1.2 MB'], ['photos.zip', '22.9 MB'], ['notes.md', '0.5 MB']]
 export function Upload({ auto }) {
   const [p, setP] = useState(auto ? 0.62 : 0)
@@ -18,29 +21,43 @@ export function Upload({ auto }) {
   useEffect(() => {
     if (!run) return
     const t0 = performance.now() - p * SECS * 1000
-    const id = setInterval(() => {
+    let id
+    const tick = () => {
       const q = Math.min(1, (performance.now() - t0) / (SECS * 1000))
       setP(q)
-      if (q >= 1) { clearInterval(id); setRun(false) }
-    }, 100)
-    return () => clearInterval(id)
+      if (q >= 1) setRun(false); else id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
   }, [run]) // eslint-disable-line react-hooks/exhaustive-deps
   const done = p >= 1
-  const left = Math.ceil((1 - p) * SECS)
+  const sent = p * MB
+  const left = (1 - p) * SECS
   const state = done ? 'Uploaded' : run ? 'Uploading' : p > 0 ? 'Paused' : 'Ready'
   return (
-    <div className="ld">
-      <div className="ld-head">
-        <span className="ld-pct"><Fact text={`${Math.round(p * 100)}`} faces={['100']} align="right" live /><small>%</small></span>
-        <span className="ld-facts" aria-live="polite">
-          <b><Fact text={state} faces={['Uploading']} /></b>
-          <span><Fact text={`${(p * MB).toFixed(1)} of ${MB} MB`} faces={['24.6 of 24.6 MB']} live /></span>
-          <span><Fact text={done ? `${now()} · to /Studio` : `${left} s left`} faces={['00:00 · to /Studio']} /></span>
-        </span>
+    <div className={`ld pump ${run ? 'is-run' : ''}`}>
+      <div className="pump-face">
+        <div className="pump-win is-main">
+          <span className="pump-k">Sent</span>
+          <span className="pump-v"><Reels value={sent} int={2} dec={1} label={`${sent.toFixed(1)} MB sent`} /><small>MB</small></span>
+          <span className="pump-of">of {MB} MB</span>
+        </div>
+        <div className="pump-win">
+          <span className="pump-k">Left</span>
+          <span className="pump-v"><Reels value={left} int={1} dec={0} label={`${Math.ceil(left)} seconds left`} /><small>s</small></span>
+        </div>
+        <div className="pump-rate">
+          <span className="pump-k">Rate</span>
+          <span className="pump-r">{(MB / SECS).toFixed(1)} MB/s</span>
+        </div>
       </div>
       <Ruler value={p} marks={20} />
+      <span className="ld-facts" aria-live="polite">
+        <b><Fact text={state} faces={['Uploading']} /></b>
+        <span><Fact text={done ? `${now()} · to /Studio` : `${Math.round(p * 100)}% · 3 files`} faces={['00:00 · to /Studio', '100% · 3 files']} live={run} /></span>
+      </span>
       {done
-        ? <ul className="ld-done" role="status">{FILES.map(([n, s]) => <li key={n}>{li(IC.check, 2)}<span>{n}</span><span className="dim">{s}</span></li>)}</ul>
+        ? <ul className="ld-done" role="status">{FILES.map(([n, sz]) => <li key={n}>{li(IC.check, 2)}<span>{n}</span><span className="dim">{sz}</span></li>)}</ul>
         : <p className="ld-list dim">{FILES.map(([n]) => n).join(' · ')}</p>}
       <div className="row">
         <button type="button" className="btn is-primary" disabled={auto} onClick={() => (done ? setP(0) : setRun((r) => !r))}>

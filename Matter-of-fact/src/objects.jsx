@@ -134,3 +134,31 @@ export function Ruler({ value, max = 1, marks = 10, tone = 'accent', label, clas
     </span>
   )
 }
+
+/* Counter reels, like the wheels in a fuel pump or an odometer. Each digit is a printed strip 0–9 that rolls into place.
+   The last wheel turns continuously, so how fast it spins is the rate; a wheel only turns over when the one to its right
+   passes 9, so a carry is visible. With reduced motion the wheels snap to whole digits. */
+const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+export function Reels({ value, int = 2, dec = 1, smooth = true, className = '', label }) {
+  const n = Math.max(0, value) * 10 ** dec
+  const total = int + dec
+  const glide = smooth && !reduceMotion()
+  const wheels = []
+  for (let i = total - 1; i >= 0; i--) {
+    const unit = 10 ** i
+    const d = Math.floor(n / unit) % 10
+    let pos = d
+    if (glide) {
+      if (i === 0) pos = n % 10
+      else { const rem = n % unit; if (rem > unit - 1) pos = d + (rem - (unit - 1)) }
+    }
+    const lead = i >= dec && i > dec && n < unit // a leading zero is printed, but faint, as on a pump
+    wheels.push(
+      <span key={i} className={`reel ${lead ? 'is-lead' : ''}`}>
+        <span className="reel-strip" style={{ '--pos': pos }}>{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((x, k) => <span key={k}>{x}</span>)}</span>
+      </span>,
+    )
+    if (i === dec && dec > 0) wheels.push(<span key="pt" className="reel-pt">.</span>)
+  }
+  return <span className={`reels ${className}`} role="img" aria-label={label ?? value.toFixed(dec)}><span aria-hidden="true" className="reels-in">{wheels}</span></span>
+}

@@ -12,12 +12,12 @@ const PromptSingle = () => <Composer sys="mf" multi={false} />
    a transaction leaves a receipt. Each entry records the format and the reason for it. */
 const LIST = [
   {
-    id: 'loaders', n: '01', week: 1, name: 'Loaders', form: 'Number + ruler',
-    why: 'Progress is a measurement, so it is read like one: a number in tabular figures that never changes width while it counts, and a ruler with ticks so the eye can judge what is left. A spinner says nothing, so there is none.',
-    ahead: 'Size, percent and seconds left are stated from the first moment.', after: 'The same spot lists what arrived and where; the button becomes Undo upload.',
+    id: 'loaders', n: '01', week: 1, name: 'Loaders', form: 'Pump counter',
+    why: 'A fuel pump is the progress display people already trust: two wheels count together, what you got and what is left, with the rate printed beside them. An upload has exactly those facts, so it reads like a pump. The last wheel spins at the speed of the transfer and the seconds wheel turns backwards, so the motion itself is a fact. Stop the motion and every number is still there.',
+    ahead: 'Size, seconds left and rate are printed before you press Upload.', after: 'The same spot lists what arrived and where; the wheels roll back to zero on Undo upload.',
     Hero: C.Upload,
     more: [['Waiting: no percent to give, so it says why, and for how long', C.Waiting], ['Steps: which one, of how many', C.Steps]],
-    spec: [['Percent', 'Inter Semi Bold 56 / 56, tabular figures · width of "100" reserved'], ['Facts', 'Inter 13 / 20 · state in #F4F4F2, the rest #8E8E8A'], ['Ruler', '14 high · radius 3 · a tick every 5% · fill #FFC531 · updates every 100 ms'], ['Done', 'the file list replaces the queue line · check 14, line 2']],
+    spec: [['Wheels', 'Geist Mono 600 52 / 32 · each digit its own wheel, 0.72 em wide · leading zeros printed faint'], ['Motion', 'last wheel turns continuously with the transfer · a wheel turns over only when the one to its right passes 9 · seconds roll backwards'], ['Undo', 'wheels roll back to zero, 420 ms, ease (0.2, 0, 0, 1)'], ['Reduced motion', 'wheels snap to whole digits; the ruler and numbers carry every fact'], ['Ruler', '14 high · radius 3 · a tick every 5% · fill #FFC531']],
   },
   {
     id: 'badges', n: '02', week: 2, name: 'Badges & tooltips', form: 'Tag + stamp',
