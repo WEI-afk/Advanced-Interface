@@ -57,6 +57,20 @@ export function Flap({ text, len = 0, board = false, className = '', stagger = 1
   )
 }
 
+/* ---------- Fact: words that change in place ----------
+   No scramble: a new value is readable the moment it lands. The span reserves the width of its widest value (faces),
+   so nothing beside it moves. live: for values that update many times a second (a percent), no entrance at all. */
+export function Fact({ text, faces = [], className = '', align = 'left', live = false }) {
+  const t = String(text)
+  const all = [...new Set([t, ...faces.map(String)])]
+  return (
+    <span className={`fact is-${align} ${live ? 'is-live' : ''} ${className}`}>
+      {all.map((f) => <span key={`g${f}`} className="fact-g" aria-hidden="true">{f}</span>)}
+      <span key={live ? 'now' : t} className="fact-now">{t}</span>
+    </span>
+  )
+}
+
 /* ---------- Slips: receipts ---------- */
 export function usePrinter(keep = 4600) {
   const [slips, setSlips] = useState([])

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { li, IC, Flap, Tag, useLinger, usePrinter, Slips, Ruler, now } from './objects.jsx'
+import { li, IC, Tag, useLinger, Ruler, now } from './objects.jsx'
 
 /* ================= the text input =================
    One advanced prompt field, two tones. Structure, from the top:
@@ -56,7 +56,7 @@ function Chip({ sys, f, i = 0, onRemove, compact, still, st = '' }) {
   const [hot, on, off] = useLinger(140)
   const bad = tooBig(f)
   const up = f.up ?? 1
-  const meta = bad ? `TOO LARGE · ${kb(f.size)}` : up < 1 ? `${Math.round(up * 100)}%` : f.kind === 'image' ? kb(f.size) : f.host
+  const meta = bad ? `Too large · ${kb(f.size)} of 20 MB` : up < 1 ? `Uploading · ${Math.round(up * 100)}%` : f.kind === 'image' ? `${f.type} · ${kb(f.size)}` : f.host
   return (
     <span className={`cp-chip is-${f.kind} ${bad ? 'is-bad' : ''} ${up < 1 ? 'is-up' : ''} ${st}`} tabIndex={still ? -1 : 0}
       onPointerEnter={() => on(1)} onPointerLeave={off} onFocus={() => on(1)} onBlur={off}
@@ -66,12 +66,12 @@ function Chip({ sys, f, i = 0, onRemove, compact, still, st = '' }) {
       {!compact && (
         <span className="cp-chip-t">
           <span className="cp-chip-n">{f.kind === 'image' ? f.name : f.path}</span>
-          <span className="cp-chip-m">{sys === 'mf' ? <Flap text={meta} len={Math.max(meta.length, 4)} stagger={10} /> : `No. ${String(i + 1).padStart(2, '0')} · ${meta}`}</span>
+          <span className="cp-chip-m">{sys === 'mf' ? meta : `No. ${String(i + 1).padStart(2, '0')} · ${meta}`}</span>
         </span>
       )}
-      {up < 1 && <span className="cp-chip-up">{sys === 'mf' ? <Ruler value={up} marks={8} /> : <i style={{ width: `${up * 100}%` }} />}</span>}
+      {up < 1 && <span className="cp-chip-up"><i style={{ width: `${up * 100}%` }} /></span>}
       {onRemove && <button type="button" className="cp-x" tabIndex={-1} aria-label={`Remove ${f.kind === 'image' ? f.name : f.host}`} onClick={(e) => { e.stopPropagation(); onRemove(f.id) }}>{li(IC.x, 2)}</button>}
-      {sys === 'mf' && !still && (
+      {false && (
         <Tag show={!!hot || st.includes('st-tag')} place="above">
           {f.kind === 'image'
             ? <><b>{f.name}</b><span>{f.w.toLocaleString()} × {f.h.toLocaleString()} · {f.type} · {kb(f.size)}</span>{bad && <span className="tag-warn">Over 20 MB: it will not be sent</span>}</>
@@ -150,7 +150,7 @@ export function Composer({ sys, multi = true, models = true, text: text0 = '', f
   const [sendHot, sendOn, sendOff] = useLinger(120)
   const [filed, setFiled] = useState(null) // ix: the last entry, with undo
   const [n, setN] = useState(14)
-  const printer = usePrinter(5200)
+  const [sent, setSent] = useState(null) // mf: what you sent stays above the field as a record
   const ta = useRef(null), pick = useRef(null), root = useRef(null)
 
   // multi line grows with its text, 1 to 8 lines, then scrolls
@@ -215,8 +215,8 @@ export function Composer({ sys, multi = true, models = true, text: text0 = '', f
   const send = () => {
     if (!can) return
     const was = { text, files, model }
-    const undo = () => { setText(was.text); setFiles(was.files); setFiled(null); setTimeout(() => ta.current?.focus()) }
-    if (sys === 'mf') printer.print([`SENT ${now()}`, ...sum.parts.map((p) => p.toUpperCase()), `TO ${sum.model.name.toUpperCase()} · ${sum.model.fact}`], { undo })
+    const undo = () => { setText(was.text); setFiles(was.files); setFiled(null); setSent(null); setTimeout(() => ta.current?.focus()) }
+    if (sys === 'mf') setSent({ text, files: ready, parts: sum.parts, model: sum.model, time: now(), undo })
     else { setFiled({ n, parts: sum.parts, model: sum.model.name, undo }); setN((x) => x + 1) }
     setText(''); setFiles([]); setMenu(null)
     onState?.('sent')
@@ -252,7 +252,7 @@ export function Composer({ sys, multi = true, models = true, text: text0 = '', f
       <button type="button" className={`cp-model ${menu === 'model' ? 'is-open' : ''}`} aria-haspopup="menu" aria-expanded={menu === 'model'} disabled={disabled} tabIndex={still ? -1 : 0}
         onClick={() => setMenu((m) => (m === 'model' ? null : 'model'))}>
         <span className="cp-model-k">{sys === 'ix' ? 'Model' : null}</span>
-        {sys === 'mf' ? <Flap text={MODELS.find((m) => m.id === model).name} len={8} stagger={12} /> : <span>{MODELS.find((m) => m.id === model).name}</span>}
+        <span>{MODELS.find((m) => m.id === model).name}</span>
         {li(IC.chev, 1.75)}
       </button>
       {menu === 'model' && <Menu sys={sys} kind="model" model={model} onClose={(focus) => { setMenu(null); focus && root.current.querySelector('.cp-model')?.focus() }}
@@ -265,7 +265,7 @@ export function Composer({ sys, multi = true, models = true, text: text0 = '', f
         onPointerEnter={() => sendOn(1)} onPointerLeave={sendOff} onFocus={() => sendOn(1)} onBlur={sendOff} onClick={send}>
         {sys === 'ix' ? <span className="cp-send-l">Send</span> : null}{li(IC.up, 2)}
       </button>
-      {sys === 'mf' && !still && <Tag show={!!sendHot} place="above"><b>{can ? `Send to ${sum.model.name}` : 'Nothing to send yet'}</b><span>{ahead.replace(/ → .*/, '')}</span>{can && <kbd>↵ sends · ⇧↵ new line</kbd>}</Tag>}
+      {false && <Tag show={!!sendHot} place="above"><b>{can ? `Send to ${sum.model.name}` : 'Nothing to send yet'}</b><span>{ahead.replace(/ → .*/, '')}</span>{can && <kbd>↵ sends · ⇧↵ new line</kbd>}</Tag>}
     </span>
   )
 
@@ -273,6 +273,13 @@ export function Composer({ sys, multi = true, models = true, text: text0 = '', f
     <div ref={root} className={`cp ${sys}-cp ${multi ? 'is-multi' : 'is-single'} ${drop ? 'is-drop' : ''} ${pressed ? 'is-pressed' : ''} ${disabled ? 'is-disabled' : ''} ${st}`}
       onDragOver={(e) => { if (still) return; e.preventDefault(); setDrop(true) }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDrop(false) }}
       onDrop={(e) => { e.preventDefault(); setDrop(false); addImages(e.dataTransfer.files) }}>
+      {sys === 'mf' && sent && (
+        <div className="cp-sent" role="status">
+          <p className="cp-sent-h"><span>Sent {sent.time} to {sent.model.name}</span><span className="dim">{sent.parts.join(' · ')}</span><button type="button" className="link-btn" onClick={sent.undo}>Undo</button></p>
+          {sent.text && <p className="cp-sent-t">{sent.text}</p>}
+          {sent.files.length > 0 && <p className="cp-sent-f">{sent.files.map((f) => (f.kind === 'image' ? f.name : f.host)).join(' · ')}</p>}
+        </div>
+      )}
       <div className="cp-box" onPointerDown={(e) => { if (still) return; setPressed(true); if (e.target === e.currentTarget || e.target.classList.contains('cp-files')) { e.preventDefault(); ta.current?.focus() } }}
         onPointerUp={() => setPressed(false)} onPointerLeave={() => setPressed(false)}>
         {multi ? <>
@@ -280,7 +287,7 @@ export function Composer({ sys, multi = true, models = true, text: text0 = '', f
           {field}
           <div className="cp-foot">
             {add}{modelBtn}
-            <span className="cp-count" aria-live="polite">{sys === 'mf' ? <Flap text={count} len={20} align="right" stagger={10} /> : count}</span>
+            <span className="cp-count" aria-live="polite">{sys === 'mf' ? (can ? <>{sum.parts.join(' · ')} <span className="cp-to">→ {sum.model.name}</span></> : <span className={files.some(tooBig) ? 'is-warn' : ''}>{ahead}</span>) : count}</span>
             {sendBtn}
           </div>
         </> : <>
@@ -289,7 +296,6 @@ export function Composer({ sys, multi = true, models = true, text: text0 = '', f
         {drop && <span className="cp-drop">{sys === 'mf' ? 'Drop to attach · up to 20 MB each' : 'Drop to attach'}</span>}
       </div>
       <input ref={pick} type="file" accept="image/*" multiple hidden onChange={(e) => { addImages(e.target.files); e.target.value = '' }} />
-      {sys === 'mf' && <Slips printer={printer} place="below" />}
       {sys === 'ix' && filed && (
         <div className="cp-filed" role="status" key={filed.n}>
           <span className="cp-filed-n">No. {String(filed.n).padStart(3, '0')}</span>

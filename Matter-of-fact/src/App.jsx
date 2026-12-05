@@ -1,94 +1,95 @@
 import { useEffect, useState } from 'react'
-import { li, IC, Flap } from './objects.jsx'
+import { li, IC } from './objects.jsx'
 import * as C from './components.jsx'
 import { Composer, SAMPLE } from './Composer.jsx'
 
 const Prompt = () => <Composer sys="mf" text="Which of these is closest to the Salk courtyard? Compare the plan with the site photo." files={[SAMPLE.plan, SAMPLE.site, SAMPLE.link]} />
 const PromptSingle = () => <Composer sys="mf" multi={false} />
 
-/* Matter-of-fact · the final collection: ten components, one language.
-   Information behaves like the objects that have always carried it plainly: boards that flip, receipts that print,
-   tags that hang, rulers that measure, stamps that land. Every piece tells you what will happen, then confirms what did. */
+/* Matter-of-fact · the final collection: ten components, one concept, ten formats.
+   Every component says what will happen before you act and what happened after. How it says it is chosen per component,
+   from what its information is: a measurement is read as a number and a ruler, a timetable as a departure board,
+   a transaction leaves a receipt. Each entry records the format and the reason for it. */
 const LIST = [
   {
-    id: 'loaders', n: '01', week: 1, name: 'Loaders', object: 'Board + ruler',
-    line: 'Progress is a count you can read and a ruler that fills. Time left is stated, never guessed at with a spinner.',
-    ahead: 'Size and time left are on the board from the first second.', after: 'A receipt says what arrived, how big, and where.',
+    id: 'loaders', n: '01', week: 1, name: 'Loaders', form: 'Number + ruler',
+    why: 'Progress is a measurement, so it is read like one: a number in tabular figures that never changes width while it counts, and a ruler with ticks so the eye can judge what is left. A spinner says nothing, so there is none.',
+    ahead: 'Size, percent and seconds left are stated from the first moment.', after: 'The same spot lists what arrived and where; the button becomes Undo upload.',
     Hero: C.Upload,
-    more: [['Waiting: the board says why, and for how long', C.Waiting], ['Steps: which one, of how many', C.Steps]],
-    spec: [['Board', 'Geist Mono 500 · cells 0.7em × 1.3em, radius 3, #1c1c1b, split line at the middle'], ['Flip', 'each letter shows 3 random letters 50 ms apart before landing · 16 ms between letters'], ['Ruler', 'a tick every 5% · fill #FFC531 · 100 ms updates'], ['Receipt', 'prints out of the button, 8 steps over 480 ms · tears off after 4.6 s · Undo on it']],
+    more: [['Waiting: no percent to give, so it says why, and for how long', C.Waiting], ['Steps: which one, of how many', C.Steps]],
+    spec: [['Percent', 'Inter Semi Bold 56 / 56, tabular figures · width of "100" reserved'], ['Facts', 'Inter 13 / 20 · state in #F4F4F2, the rest #8E8E8A'], ['Ruler', '14 high · radius 3 · a tick every 5% · fill #FFC531 · updates every 100 ms'], ['Done', 'the file list replaces the queue line · check 14, line 2']],
   },
   {
-    id: 'badges', n: '02', week: 2, name: 'Badges & tooltips', object: 'Flap + tag',
-    line: 'A badge is a counter that flips when something arrives. A tooltip is a tag on a string: name, consequence, key.',
-    ahead: 'The tag says what the icon will do, to how many, and its key.', after: 'The count flips; what arrived hangs for a moment; a stamp marks what is final.',
+    id: 'badges', n: '02', week: 2, name: 'Badges & tooltips', form: 'Tag + stamp',
+    why: 'A tooltip is a label attached to a thing, so it hangs from it on a string. A badge is only a number; what arrived hangs for a moment as a tag. A paid invoice is stamped in the real world: the stamp is the record, not a colour to decode.',
+    ahead: 'The tag says what the icon will do, to how many, and its key.', after: 'The count changes; who wrote hangs for a moment; a stamp marks what is final.',
     Hero: C.Inbox,
     more: [['Tooltips: point along the row, the tags hand over without flicker', C.Tips], ['Status: a stamp, not a colour', C.Paid]],
-    spec: [['Badge', '20 high · radius 10 · #F4F4F2 on ink · flips its digits · stops at 99+'], ['Tag', 'paper #F4F4F2 · radius 6 · 12 string · swings in from −14° and settles, 620 ms'], ['Linger', 'the tag stays 160 ms after the pointer leaves, so neighbours hand over'], ['Stamp', 'Geist Mono 600 caps · 2 border · lands from 1.6× at −14°, 260 ms']],
+    spec: [['Badge', '26 high · radius 13 · Geist Mono 600 13 · paper on ink · stops at 99+'], ['Tag', 'paper #F4F4F2 · radius 6 · 12 string · swings in from −14° and settles, 620 ms'], ['Linger', 'the tag stays 160 ms after the pointer leaves, so neighbours hand over'], ['Stamp', 'Geist Mono 600 caps · 2 border · lands from 1.6× at −14°, 260 ms']],
   },
   {
-    id: 'selectors', n: '03', week: 3, name: 'Selectors', object: 'Board',
-    line: 'Pointing at a choice flips the board to what it would mean. Choosing keeps it. Nothing is chosen by accident.',
-    ahead: 'Hover or focus previews the date and the price on the board.', after: 'The choice stays on the board; switches say until when.',
+    id: 'selectors', n: '03', week: 3, name: 'Selectors', form: 'The fact on the choice',
+    why: 'You pick a delivery option for its date and its price, so each option prints them in plain sight. Nothing hides behind a hover. One sentence under the group restates what you chose, in words.',
+    ahead: 'Every option shows its arrival date and its price before you pick.', after: 'The sentence below says what you chose; checkboxes and switches say what they turned on, and until when.',
     Hero: C.Shipping,
     more: [['Checkboxes: each says what it turns on', C.Checks], ['Switch: on until when', C.Switch]],
-    spec: [['Segments', '40 high · radius 12 · chosen: paper slab, ink text'], ['Preview', 'the board flips on hover and dims to 60% until you choose'], ['Check', '20 box · the mark stamps in, 200 ms'], ['Keys', '← → move the choice']],
+    spec: [['Option', '56 high · radius 12 · columns dot / name / date / price · chosen: paper, ink'], ['Date, price', 'Inter 14, tabular · price right aligned'], ['Sentence', 'Inter 15 / 22 · width of the longest sentence reserved'], ['Keys', '← → or ↑ ↓ move the choice']],
   },
   {
-    id: 'sliders', n: '04', week: 4, name: 'Sliders', object: 'Ruler + tag',
-    line: 'The track is a ruler. The thumb carries a tag with its value, and the board below says what that value costs.',
-    ahead: 'File size, time and use flip as you drag.', after: 'The tag stays on the thumb, so the value you left is always written there.',
+    id: 'sliders', n: '04', week: 4, name: 'Sliders', form: 'Ruler',
+    why: 'A slider is a ruler you can move. Ticks give it scale, the value sits above the thumb in figures, and what that value costs is printed under the track while you drag.',
+    ahead: 'File size, export time and use change as you drag.', after: 'The value stays above the thumb, so where you left it is always written.',
     Hero: C.Quality,
-    more: [['Stepped: the stop and the clock time', C.Remind]],
-    spec: [['Track', '8 high · ticks every 10% · fill #FFC531'], ['Thumb', '24 round · paper · lifts 1.15× while dragged'], ['Tag', 'above the thumb, flips its value with 1 step'], ['Keys', 'arrows step · Home / End']],
+    more: [['Stepped: the stop, and the clock time it means', C.Remind]],
+    spec: [['Track', '8 high · ticks every 10% · fill #FFC531'], ['Thumb', '24 round · paper · 1.15× while dragged'], ['Value', 'Geist Mono 600 13 · 8 above the thumb · width of the widest value'], ['Facts', 'label Geist Mono 11 caps · value Inter Semi Bold 20, tabular']],
   },
   {
-    id: 'list', n: '05', week: 5, name: 'List', object: 'Board + receipt',
-    line: 'A list is a departure board. Sorting flips the letters in place, so rows never jump; details hang from the row you pick.',
-    ahead: 'Picking a row hangs its details and its actions beside it.', after: 'Removing prints a receipt with undo; the row flips to blank.',
+    id: 'list', n: '05', week: 5, name: 'List', form: 'Departure board',
+    why: 'These rows are a timetable: time, name, room, status. A departure board is the format made for exactly that. Fixed columns mean sorting changes letters in place and no row jumps; a cancelled crit stays on the board, marked, like a cancelled train.',
+    ahead: 'Picking a row states its details and the one action, under the board.', after: 'The row reads CANCELLED in place; Undo puts it back.',
     Hero: C.Board,
     more: [],
-    spec: [['Row', '44 high · columns 5 / 9 / 3 / 8 letters'], ['Sort', 'rows stay; their letters flip, 16 ms apart'], ['Status', 'ON TIME paper · DELAYED red · BOARDING amber'], ['Remove', 'receipt with undo · undo flips it back']],
+    spec: [['Board', 'Geist Mono 500 15 · cells 1ch + 0.3em, radius 3, #1C1C1B, a split line at the middle'], ['Columns', '5 / 9 / 3 / 9 letters'], ['Sort', 'rows stay; their letters flip, 16 ms apart'], ['Status', 'ON TIME paper · DELAYED, CANCELLED red · BOARDING amber']],
   },
   {
-    id: 'menus', n: '06', week: 6, name: 'Menus', object: 'Ticket',
-    line: 'A menu is a ticket with a stub. Pointing at an item writes its consequence on the stub; choosing prints a receipt.',
-    ahead: 'The stub says what the item will do before you choose it.', after: 'The ticket closes and a receipt says what happened, with undo.',
+    id: 'menus', n: '06', week: 6, name: 'Menus', form: 'Consequence column',
+    why: 'Like the shortcut column of a desktop menu, each item states its consequence on the right: where, as what, how long to undo. After choosing, the file itself reports its new state, because the file is what changed.',
+    ahead: 'Each item says its result beside its name.', after: 'The file card says what happened to it, with Undo.',
     Hero: C.Ticket,
     more: [],
-    spec: [['Ticket', '240 wide · radius 12 · perforated stub, 6 dots'], ['Item', '36 high · icon 18 · hot item: #232322'], ['Stub', 'Geist Mono 12 · flips per item'], ['Keys', '↑ ↓ move · Enter choose · Esc close']],
+    spec: [['Menu', '300 wide · padding 6 · radius 12 · #1C1C1B'], ['Item', '36 high · icon 18 · name Inter Medium 14 · consequence Inter 12 #8E8E8A, right'], ['Result', 'replaces the file\'s meta line · Undo as a text button'], ['Keys', '↑ ↓ move · Enter choose · Esc close and return focus']],
   },
   {
-    id: 'toolbars', n: '07', week: 7, name: 'Toolbars', object: 'Dimension line',
-    line: 'Pointing at a tool draws a dimension line to what it will change, like a technical drawing, with the count and the key.',
-    ahead: 'A dimension line measures the selection the tool will change.', after: 'The toolbar\'s own board says what it did.',
+    id: 'toolbars', n: '07', week: 7, name: 'Toolbars', form: 'Dimension line',
+    why: 'A format tool changes a measurable span of text, so it is marked the way a technical drawing marks a span: a line from the tool to the selection, labelled with the count and the key.',
+    ahead: 'A dimension line measures the selection the tool will change.', after: 'The text changes; one line in the toolbar names what was done.',
     Hero: C.Editor,
     more: [],
-    spec: [['Tool', '36 × 36 · radius 10 · on: paper fill'], ['Line', '1 #FFC531 · end ticks 8 · label Geist Mono 11'], ['Span', 'a bracket under the selection, 1 amber'], ['Board', 'Geist Mono 12 · 21 letters wide']],
+    spec: [['Tool', '40 × 40 · radius 10 · on: paper fill'], ['Line', '1 #FFC531 · end ticks 9 · label Geist Mono 600 10 on amber'], ['Span', 'a bracket over the selection, 1 amber'], ['Status', 'Inter 12 #FFC531 · width of the longest message']],
   },
   {
-    id: 'buttons', n: '08', week: 8, name: 'Buttons', object: 'Flap + receipt + stamp',
-    line: 'A button\'s label flips to its consequence on hover, and pressing prints a receipt. Removing measures first, and stamps after.',
-    ahead: '"Send" becomes "Send to 3"; "Delete 12 files" measures 24 MB.', after: 'A receipt with undo; a stamp on what is gone.',
+    id: 'buttons', n: '08', week: 8, name: 'Buttons', form: 'A label that states the result',
+    why: 'A label is the last thing you read before acting, so it says the consequence. Each button confirms in the form that fits: sending is a transaction and leaves a receipt; deleting shows your storage before and after, then the button becomes Restore; copying only says it worked.',
+    ahead: '"Send" becomes "Send to 3"; "Delete 12 files" shows the 24 MB it will free.', after: 'A receipt for the send; Restore on the delete; "Copied" on the copy.',
     Hero: C.SendBtn,
-    more: [['Destructive: measured, then stamped', C.DeleteBtn], ['Quiet: says it worked', C.CopyBtn]],
-    spec: [['Size', '44 high · padding 0 × 18 · radius 12 · icon 18'], ['Primary', 'paper #F4F4F2, ink'], ['Danger', '#FF5A4E outline, fills on hover'], ['Label', 'fixed to its longest face, so it never resizes']],
+    more: [['Destructive: storage before and after, then Restore', C.DeleteBtn], ['Quiet: says it worked', C.CopyBtn]],
+    spec: [['Size', '44 high · padding 0 × 18 · radius 12 · icon 18'], ['Label', 'width of its longest label reserved, so it never resizes'], ['Receipt', 'Geist Mono 12 · prints 8 steps over 480 ms · Undo · tears off after 4.6 s'], ['Storage', '8 high · kept part paper · the part to delete hatched red on hover']],
   },
   {
-    id: 'navigation', n: '09', week: 9, name: 'Navigation', object: 'Flap',
-    line: 'The sidebar\'s counts are flaps; pointing at one says what it counts.',
-    ahead: 'Hover turns "12" into "12 NEW" without moving the label.', after: 'The slab moves to the place you went; nothing else jumps.',
+    id: 'navigation', n: '09', week: 9, name: 'Navigation', form: 'Counts that name themselves',
+    why: 'A bare "12" makes you guess what it counts. Pointing at it finishes the sentence, "12 new", in the same place, so the label never moves. Where you are is the slab on the item; nothing else is needed.',
+    ahead: 'Hover turns "12" into "12 new" without moving the label.', after: 'The slab moves to where you went.',
     Hero: C.Sidebar,
     more: [['Tab bar', C.TabBar]],
-    spec: [['Sidebar', '264 wide · items 40 high · radius 12'], ['Count', 'flap, 10 letters wide, right aligned'], ['Tabs', '4 equal segments · badge on the icon']],
+    spec: [['Sidebar', '280 wide · padding 12 · radius 20 · items 40 high, radius 12'], ['Count', 'Inter 12, tabular, right · width of its longer phrase reserved'], ['Selected', 'paper slab, ink text'], ['Tabs', '4 equal segments · badge on the icon']],
   },
   {
-    id: 'text-input', n: '10', week: 10, name: 'Text input', object: 'Tag + flap + receipt',
-    line: 'A prompt field that says what it is about to send. Each added image or link is a chip with its facts on a tag; the footer counts on a board; sending prints a receipt.',
-    ahead: 'Point at Send: "Send to Balanced · 16 words · 2 images · 1 link".', after: 'A receipt of what went, and to which model, with undo.',
+    id: 'text-input', n: '10', week: 10, name: 'Text input', form: 'Summary line + record',
+    why: 'Before sending, the footer states exactly what will go and to which model; each file shows its type and size on its own chip. After sending, the message stays above the field as a record with Undo, the way a conversation keeps what you said.',
+    ahead: 'The footer reads "16 words · 2 images · 1 link → Balanced".', after: 'What you sent sits above the field, with the time, the model and Undo.',
     Hero: Prompt,
     more: [['Single line: Enter sends', PromptSingle]],
-    spec: [['Field', '640 wide · padding 12 · radius 20 · #141413 · amber edge when selected'], ['Text', 'Inter 16 / 24 · grows 1 to 8 lines'], ['Chip', '52 high · radius 12 · thumbnail 40 · fact flips in Geist Mono 11'], ['Footer', 'Add, Model 36 high · count on a 20-letter flap · Send 36, paper']],
+    spec: [['Field', '640 wide · padding 12 · radius 20 · #141413 · 1.5 amber edge when selected'], ['Text', 'Inter 16 / 24 · grows 1 to 8 lines'], ['Chip', '52 high · radius 12 · thumbnail 40 · type and size Inter 11'], ['Summary', 'Inter 12 #8E8E8A · the model in #F4F4F2 · red when a file is too large']],
   },
 ]
 const RULES = [['Tell ahead', 'Before you act, the thing says what will happen.'], ['Confirm after', 'After you act, it says what did, and lets you undo.'], ['Never move what you read', 'Words change in place, inside a fixed width.'], ['Quiet by default', 'Ink, paper and one amber. Objects appear only to carry a fact.']]
@@ -99,14 +100,14 @@ function Specimen({ c, seen }) {
   return (
     <section id={c.id} className={`spec-row-live ${seen ? 'is-seen' : ''}`} aria-labelledby={`h-${c.id}`}>
       <div className="sp-side">
-        <span className="sp-n"><Flap board text={seen ? c.n : ''} len={2} /></span>
-        <h2 id={`h-${c.id}`} className="sp-name"><Flap text={seen ? c.name.toUpperCase() : ''} len={17} stagger={18} /></h2>
-        <p className="sp-line">{c.line}</p>
+        <span className="sp-n mono dim">{c.n} · W{String(c.week).padStart(2, '0')}</span>
+        <h2 id={`h-${c.id}`} className="sp-name">{c.name}</h2>
+        <p className="sp-form">{c.form}</p>
+        <p className="sp-line">{c.why}</p>
         <dl className="sp-facts">
           <div><dt>Tells ahead</dt><dd>{c.ahead}</dd></div>
           <div><dt>Confirms after</dt><dd>{c.after}</dd></div>
         </dl>
-        <p className="sp-meta mono dim">{c.object.toUpperCase()} · W{String(c.week).padStart(2, '0')}</p>
         <a className="sp-more" href={`?c=${c.id}`}>Variations and spec →</a>
       </div>
       <div className="stage sp-stage"><c.Hero /></div>
@@ -135,12 +136,12 @@ function Home() {
     <main className="home">
       <header className="home-head">
         <p className="mono dim">IXD-404 · FINAL COLLECTION · FALL 2026</p>
-        <h1><Flap text={ready ? 'MATTER-OF-FACT' : ''} len={14} board stagger={40} /></h1>
-        <p className="home-line">Ten interface components that treat information like the objects that have always carried it plainly: boards that flip, receipts that print, tags that hang, rulers that measure, stamps that land. Every one is live below: use it.</p>
+        <h1>Matter-of-fact</h1>
+        <p className="home-line">Ten interface components with one rule: say what will happen before I act, and what happened after. The concept stays fixed; the format does not. Each component takes the form its information already has in the world, and says why. All ten are live below.</p>
       </header>
       <section className="rules">{RULES.map(([k, v], i) => <div key={k}><span className="mono dim">{String(i + 1).padStart(2, '0')}</span><h2>{k}</h2><p>{v}</p></div>)}</section>
       <nav className="jump" aria-label="Components">
-        <span className="jump-now"><Flap board text={cur ? cur.name.toUpperCase() : 'SCROLL'} len={17} stagger={12} /></span>
+        <span className="jump-now">{cur ? <><span className="mono dim">{cur.n}</span> {cur.name} <span className="dim">· {cur.form}</span></> : <span className="dim">Ten components</span>}</span>
         <span className="jump-ns">
           {LIST.map((c) => (
             <a key={c.id} href={`#${c.id}`} className={at === c.id ? 'is-on' : ''} aria-current={at === c.id ? 'true' : undefined} title={c.name}>{c.n}</a>
@@ -164,10 +165,10 @@ function Page({ c }) {
         <span className="page-steps"><a href={`?c=${prev.id}`} aria-label={`Previous: ${prev.name}`}>{li(IC.back)}{prev.name}</a><a href={`?c=${next.id}`} aria-label={`Next: ${next.name}`}>{next.name}{li(IC.arrow)}</a></span>
       </nav>
       <header className="page-head">
-        <Flap board text={c.n} len={2} />
-        <h1><Flap board text={c.name.toUpperCase()} len={17} /></h1>
-        <p className="page-line">{c.line}</p>
-        <p className="mono dim small">OBJECT · {c.object.toUpperCase()} · WEEK {c.week}</p>
+        <span className="mono dim">{c.n} · WEEK {c.week}</span>
+        <h1>{c.name}</h1>
+        <p className="page-form">{c.form}</p>
+        <p className="page-line">{c.why}</p>
       </header>
       <section className="stage"><c.Hero /></section>
       <section className="facts">
@@ -183,12 +184,12 @@ function Page({ c }) {
         <h2 className="mono dim small">SPECIFICATION · PX</h2>
         <dl>{c.spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </section>
-      <a className="next" href={`?c=${next.id}`}><span className="mono dim small">NEXT · {next.n}</span><Flap board text={next.name.toUpperCase()} len={17} />{li(IC.arrow)}</a>
+      <a className="next" href={`?c=${next.id}`}><span className="mono dim small">NEXT · {next.n}</span><span className="next-name">{next.name}</span>{li(IC.arrow)}</a>
     </main>
   )
 }
 
-// the home page's hover background: the board flipping through the ten
+// the class home's hover background: the ten, by name and format
 function Wall() {
   const [k, setK] = useState(0)
   const [active, setActive] = useState(true)
@@ -201,7 +202,7 @@ function Wall() {
   useEffect(() => { if (!active) return; const id = setInterval(() => setK((x) => x + 1), 1800); return () => clearInterval(id) }, [active])
   return (
     <div className="wall" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, r) => { const c = LIST[(k + r) % LIST.length]; return <div key={r} className="wall-row"><Flap board text={c.n} len={2} /><Flap board text={c.name.toUpperCase()} len={17} /><Flap board text={c.object.toUpperCase()} len={22} /></div> })}
+      {Array.from({ length: 6 }, (_, r) => { const c = LIST[(k + r) % LIST.length]; return <div key={r} className="wall-row"><span className="mono dim">{c.n}</span><span>{c.name}</span><span className="dim">{c.form}</span></div> })}
     </div>
   )
 }

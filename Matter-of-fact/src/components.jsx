@@ -1,76 +1,85 @@
 import { useEffect, useRef, useState } from 'react'
-import { li, IC, Flap, usePrinter, Slips, Stamp, Tag, useLinger, Ruler, now } from './objects.jsx'
+import { li, IC, Flap, Fact, usePrinter, Slips, Stamp, Tag, useLinger, Ruler, now } from './objects.jsx'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-/* ================= 01 · Loaders =================
-   Progress is a board that counts up and a ruler that fills; the time left is a fact, not a spinner. When it ends, a receipt says what arrived where. */
+/* One concept, ten formats. Every component tells you what will happen before you act and what happened after,
+   but each one says it in the format its own information calls for. The reason for each format is written above it. */
+
+/* ================= 01 · Loaders · number + ruler =================
+   Progress is a measurement, so it is read like one: a number in tabular figures (it never changes width while it counts)
+   and a ruler with ticks, so the eye can judge what is left. Time left is stated. When it ends, the place you were
+   watching becomes the answer: what arrived and where, with undo. */
+const FILES = [['brief.pdf', '1.2 MB'], ['photos.zip', '22.9 MB'], ['notes.md', '0.5 MB']]
 export function Upload({ auto }) {
   const [p, setP] = useState(auto ? 0.62 : 0)
   const [run, setRun] = useState(false)
-  const pr = usePrinter()
-  const FILES = 3, MB = 24.6, SECS = 6
+  const MB = 24.6, SECS = 6
   useEffect(() => {
     if (!run) return
     const t0 = performance.now() - p * SECS * 1000
     const id = setInterval(() => {
       const q = Math.min(1, (performance.now() - t0) / (SECS * 1000))
       setP(q)
-      if (q >= 1) {
-        clearInterval(id); setRun(false)
-        pr.print(['UPLOADED', `${FILES} files · ${MB} MB`, 'brief.pdf · photos.zip · notes.md', `${now()} · to /Studio`], { undo: () => setP(0) })
-      }
+      if (q >= 1) { clearInterval(id); setRun(false) }
     }, 100)
     return () => clearInterval(id)
   }, [run]) // eslint-disable-line react-hooks/exhaustive-deps
   const done = p >= 1
   const left = Math.ceil((1 - p) * SECS)
+  const state = done ? 'Uploaded' : run ? 'Uploading' : p > 0 ? 'Paused' : 'Ready'
   return (
     <div className="ld">
-      <div className="ld-board">
-        <Flap board text={`${Math.round(p * 100)}%`} len={4} align="right" className="ld-pct" />
-        <div className="ld-facts">
-          <Flap text={done ? 'UPLOADED' : run ? 'UPLOADING' : p > 0 ? 'PAUSED' : 'READY'} len={9} />
-          <Flap text={`${(p * MB).toFixed(1)} OF ${MB} MB`} len={16} />
-          <Flap text={done ? 'DONE' : `${left} S LEFT`} len={9} />
-        </div>
+      <div className="ld-head">
+        <span className="ld-pct"><Fact text={`${Math.round(p * 100)}`} faces={['100']} align="right" live /><small>%</small></span>
+        <span className="ld-facts" aria-live="polite">
+          <b><Fact text={state} faces={['Uploading']} /></b>
+          <span><Fact text={`${(p * MB).toFixed(1)} of ${MB} MB`} faces={['24.6 of 24.6 MB']} live /></span>
+          <span><Fact text={done ? `${now()} · to /Studio` : `${left} s left`} faces={['00:00 · to /Studio']} /></span>
+        </span>
       </div>
       <Ruler value={p} marks={20} />
-      <div className="printer">
+      {done
+        ? <ul className="ld-done" role="status">{FILES.map(([n, s]) => <li key={n}>{li(IC.check, 2)}<span>{n}</span><span className="dim">{s}</span></li>)}</ul>
+        : <p className="ld-list dim">{FILES.map(([n]) => n).join(' · ')}</p>}
+      <div className="row">
         <button type="button" className="btn is-primary" disabled={auto} onClick={() => (done ? setP(0) : setRun((r) => !r))}>
-          {li(done ? IC.upload : run ? IC.clock : IC.upload)}<Flap text={done ? 'Upload again' : run ? 'Pause' : p > 0 ? 'Resume' : `Upload ${FILES} files`} len={14} />
+          {li(done ? IC.back : run ? IC.clock : IC.upload)}<Fact text={done ? 'Undo upload' : run ? 'Pause' : p > 0 ? 'Resume' : 'Upload 3 files'} faces={['Upload 3 files']} />
         </button>
-        <Slips printer={pr} />
       </div>
     </div>
   )
 }
+// waiting has no percent to show, so it says why it is waiting and for how long, and gets more honest as time passes
 export function Waiting() {
-  const MSG = ['CONNECTING', 'STILL TRYING', 'SERVER IS SLOW', 'ALMOST THERE']
+  const MSG = ['Connecting to the server', 'Still trying, the server is slow', 'Almost there, 1 of 3 retries left']
   const [s, setS] = useState(0)
-  useEffect(() => { const id = setInterval(() => setS((x) => x + 1), 1000); return () => clearInterval(id) }, [])
+  useEffect(() => { const id = setInterval(() => setS((x) => (x + 1) % 30), 1000); return () => clearInterval(id) }, [])
   return (
     <div className="ld-wait">
-      <Flap board text={MSG[Math.min(MSG.length - 1, Math.floor(s / 3)) % MSG.length]} len={14} />
-      <Flap text={`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')} WAITED`} len={12} className="dim" />
+      <Fact text={MSG[Math.min(MSG.length - 1, Math.floor(s / 6))]} faces={MSG} />
+      <span className="dim"><Fact text={`0:${String(s).padStart(2, '0')}`} faces={['0:00']} live /> waited</span>
     </div>
   )
 }
+// a known sequence: name the step, and show the whole row of them so "how many more" is visible
 export function Steps() {
-  const S = ['CHECKING FILES', 'COMPRESSING', 'UPLOADING', 'INDEXING']
+  const S = ['Checking files', 'Compressing', 'Uploading', 'Indexing']
   const [i, setI] = useState(0)
   useEffect(() => { const id = setInterval(() => setI((x) => (x + 1) % (S.length + 1)), 1600); return () => clearInterval(id) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="ld-steps">
-      <Flap text={i < S.length ? `STEP ${i + 1} OF ${S.length}` : 'ALL STEPS DONE'} len={14} className="dim" />
-      <Flap board text={i < S.length ? S[i] : 'READY'} len={14} />
+      <span className="dim small"><Fact text={i < S.length ? `Step ${i + 1} of ${S.length}` : 'All 4 steps done'} faces={['All 4 steps done']} /></span>
+      <Fact text={i < S.length ? S[i] : 'Ready'} faces={S} />
       <span className="seg">{S.map((_, k) => <i key={k} className={k < i ? 'is-done' : k === i ? 'is-now' : ''} />)}</span>
     </div>
   )
 }
 
-/* ================= 02 · Badges & tooltips =================
-   A badge is a counter on a board: new mail flips it. A tooltip is a tag that swings down from the icon with the name, the consequence and the key. */
+/* ================= 02 · Badges & tooltips · tag + stamp =================
+   A tooltip is a label attached to a thing, so it hangs from it on a string and goes where it goes.
+   A badge is just a number; what arrived hangs for a moment as a tag. A paid invoice is, in the real world, stamped:
+   the stamp is the record, not a colour you have to decode. */
 export function Inbox() {
   const [n, setN] = useState(12)
   const [last, setLast] = useState(null)
@@ -80,8 +89,8 @@ export function Inbox() {
   return (
     <div className="bd">
       <span className="bd-anchor">
-        <span className="bd-icon">{li(IC.inbox)}<span className={`badge ${n > 99 ? 'is-wide' : ''}`}><Flap text={n > 99 ? '99+' : String(n)} len={n > 9 ? Math.min(3, String(n).length) : 1} /></span></span>
-        <Tag show={!!last}><b>NEW</b><span>{last}</span></Tag>
+        <span className="bd-icon">{li(IC.inbox)}{n > 0 && <span className="badge" key={n}>{n > 99 ? '99+' : n}</span>}</span>
+        <Tag show={!!last}><b>New</b><span>{last}</span></Tag>
       </span>
       <div className="row">
         <button type="button" className="btn" onClick={add}>{li(IC.mail)}Receive one</button>
@@ -123,35 +132,36 @@ export function Paid() {
   )
 }
 
-/* ================= 03 · Selectors =================
-   Pointing at a choice flips the board to what it means (date, price). Choosing keeps it there. */
+/* ================= 03 · Selectors · the fact printed on the choice =================
+   You pick a delivery option for its date and its price, so each option carries them in plain sight.
+   Nothing to hover for. A sentence under the group restates what you have chosen. */
 const SHIP = [
-  { id: 'std', name: 'Standard', fact: 'ARRIVES THU DEC 10 · FREE' },
-  { id: 'exp', name: 'Express', fact: 'ARRIVES MON DEC 7 · $9' },
-  { id: 'over', name: 'Overnight', fact: 'ARRIVES TOMORROW · $24' },
+  { id: 'std', name: 'Standard', when: 'Thu, Dec 10', price: 'Free', say: 'Arrives Thursday, December 10, free.' },
+  { id: 'exp', name: 'Express', when: 'Mon, Dec 7', price: '$9', say: 'Arrives Monday, December 7, for $9.' },
+  { id: 'over', name: 'Overnight', when: 'Tomorrow', price: '$24', say: 'Arrives tomorrow by noon, for $24.' },
 ]
 export function Shipping() {
   const [v, setV] = useState('std')
-  const [hot, setHot] = useState(null)
-  const show = SHIP.find((s) => s.id === (hot ?? v))
   return (
     <div className="sel">
-      <Flap board text={show.fact} len={24} className={hot && hot !== v ? 'is-preview' : ''} />
-      <div className="seg-ctl" role="radiogroup" aria-label="Delivery" onPointerLeave={() => setHot(null)}>
-        {SHIP.map((s) => (
-          <button key={s.id} type="button" role="radio" aria-checked={v === s.id} className={v === s.id ? 'is-sel' : ''}
-            onPointerEnter={() => setHot(s.id)} onFocus={() => setHot(s.id)} onBlur={() => setHot(null)} onClick={() => setV(s.id)}
-            onKeyDown={(e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const i = (SHIP.findIndex((x) => x.id === v) + d + SHIP.length) % SHIP.length; setV(SHIP[i].id); e.currentTarget.parentElement.children[i].focus() } }}>
-            {s.name}
+      <div className="ship" role="radiogroup" aria-label="Delivery">
+        {SHIP.map((s, i) => (
+          <button key={s.id} type="button" role="radio" aria-checked={v === s.id} tabIndex={v === s.id ? 0 : -1} className={`ship-opt ${v === s.id ? 'is-sel' : ''}`} onClick={() => setV(s.id)}
+            onKeyDown={(e) => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const j = (i + d + SHIP.length) % SHIP.length; setV(SHIP[j].id); e.currentTarget.parentElement.children[j].focus() } }}>
+            <span className="ship-dot" />
+            <span className="ship-name">{s.name}</span>
+            <span className="ship-when">{s.when}</span>
+            <span className="ship-price">{s.price}</span>
           </button>
         ))}
       </div>
-      <p className="dim small">{hot && hot !== v ? 'Previewing · click to choose' : 'Chosen'}</p>
+      <p className="sel-say" aria-live="polite"><Fact text={SHIP.find((s) => s.id === v).say} faces={SHIP.map((s) => s.say)} /></p>
     </div>
   )
 }
+// a checkbox's label names the setting; the right column says what checking it actually turns on
 export function Checks() {
-  const ROWS = [['receipts', 'Email me receipts', 'EVERY ORDER', 'NEVER'], ['digest', 'Weekly digest', 'MONDAYS 9:00', 'OFF'], ['sms', 'Text when shipped', 'TO •• 4821', 'OFF']]
+  const ROWS = [['receipts', 'Email me receipts', 'every order', 'never'], ['digest', 'Weekly digest', 'Mondays 9:00', 'off'], ['sms', 'Text when shipped', 'to •• 4821', 'off']]
   const [on, setOn] = useState({ receipts: true })
   return (
     <div className="checks">
@@ -160,32 +170,34 @@ export function Checks() {
           <input type="checkbox" checked={!!on[id]} onChange={() => setOn((o) => ({ ...o, [id]: !o[id] }))} />
           <span className="check-box">{on[id] && <span className="check-mark">{li(IC.check, 2.5)}</span>}</span>
           <span>{label}</span>
-          <Flap text={on[id] ? yes : no} len={12} align="right" className="check-fact" />
+          <span className="check-fact"><Fact text={on[id] ? yes : no} faces={[yes, no]} align="right" /></span>
         </label>
       ))}
     </div>
   )
 }
+// "on" alone is half a sentence: a switch says until when
 export function Switch() {
   const [on, setOn] = useState(false)
   return (
     <button type="button" role="switch" aria-checked={on} className={`switch ${on ? 'is-on' : ''}`} onClick={() => setOn((x) => !x)}>
       <span className="switch-track"><span className="switch-knob" /></span>
       <span>Do not disturb</span>
-      <Flap text={on ? 'ON · UNTIL 8 AM' : 'OFF · ALERTS ON'} len={15} className="switch-fact" />
+      <span className="switch-fact"><Fact text={on ? 'on until 8 am' : 'off, alerts on'} faces={['off, alerts on']} /></span>
     </button>
   )
 }
 
-/* ================= 04 · Sliders =================
-   The thumb carries a tag with the value; the board under it says what that value costs. */
-function Slider({ value, onChange, min = 0, max = 100, step = 1, label, tag, marks = 10 }) {
+/* ================= 04 · Sliders · ruler =================
+   A slider is a ruler you can move: ticks give scale, the value sits above the thumb in figures,
+   and what that value costs (size, time, use) is printed under the track as you drag. */
+function Slider({ value, onChange, min = 0, max = 100, step = 1, label, tag, faces, marks = 10 }) {
   const [drag, setDrag] = useState(false)
   const p = (value - min) / (max - min)
   return (
     <div className={`sl ${drag ? 'is-drag' : ''}`} style={{ '--p': p, '--marks': marks }}>
       <span className="sl-track"><span className="sl-fill" /><span className="ruler-ticks" /></span>
-      <span className="sl-thumb"><Tag show place="above"><Flap text={tag} len={6} align="center" steps={1} stagger={6} /></Tag></span>
+      <span className="sl-thumb"><span className="sl-val"><Fact text={tag} faces={faces} align="center" live /></span></span>
       <input type="range" min={min} max={max} step={step} value={value} aria-label={label} onChange={(e) => onChange(+e.target.value)}
         onPointerDown={() => setDrag(true)} onPointerUp={() => setDrag(false)} onBlur={() => setDrag(false)} />
     </div>
@@ -197,44 +209,43 @@ export function Quality() {
   return (
     <div className="slq">
       <p className="label">Export quality</p>
-      <Slider value={q} onChange={setQ} label="Export quality" tag={String(q)} />
-      <div className="slq-facts">
-        <span><i>SIZE</i><Flap board text={`${mb} MB`} len={7} align="right" /></span>
-        <span><i>TIME</i><Flap board text={`${secs} S`} len={4} align="right" /></span>
-        <span><i>GOOD FOR</i><Flap board text={q >= 90 ? 'PRINT' : q >= 60 ? 'SCREEN' : 'PREVIEW'} len={7} /></span>
-      </div>
+      <Slider value={q} onChange={setQ} label="Export quality" tag={String(q)} faces={['100']} />
+      <dl className="slq-facts">
+        <div><dt>File size</dt><dd><Fact text={`${mb} MB`} faces={['42.0 MB']} live /></dd></div>
+        <div><dt>Export time</dt><dd><Fact text={`${secs} s`} faces={['20 s']} live /></dd></div>
+        <div><dt>Good for</dt><dd><Fact text={q >= 90 ? 'Print' : q >= 60 ? 'Screen' : 'Preview'} faces={['Preview', 'Screen']} /></dd></div>
+      </dl>
     </div>
   )
 }
 export function Remind() {
-  const STOPS = [['5 MIN', '14:07'], ['15 MIN', '14:17'], ['1 HOUR', '15:02'], ['TONIGHT', '20:00'], ['TOMORROW', 'THU 9:00']]
+  const STOPS = [['5 min', '14:07'], ['15 min', '14:17'], ['1 hour', '15:02'], ['Tonight', '20:00'], ['Tomorrow', 'Thu 9:00']]
   const [i, setI] = useState(2)
   return (
     <div className="slq">
       <p className="label">Remind me in</p>
-      <Slider value={i} onChange={setI} min={0} max={4} label="Remind me in" tag={STOPS[i][0].split(' ')[0]} marks={4} />
-      <Flap board text={`${STOPS[i][0]} · AT ${STOPS[i][1]}`} len={20} />
+      <Slider value={i} onChange={setI} min={0} max={4} label="Remind me in" tag={STOPS[i][0]} faces={STOPS.map((s) => s[0])} marks={4} />
+      <p className="slq-say">At <b><Fact text={STOPS[i][1]} faces={['Thu 9:00']} /></b></p>
     </div>
   )
 }
 
-/* ================= 05 · List =================
-   A board of rows. Sorting flips the letters in place, rows never jump. Picking a row hangs its details; removing one prints a receipt with undo. */
+/* ================= 05 · List · departure board =================
+   These rows are a timetable: time, name, room, status. A departure board is the format made for exactly that.
+   Fixed columns mean sorting only changes letters in place, so no row jumps under your eye. A removed crit is not
+   deleted from sight: like a cancelled train, it stays on the board marked CANCELLED until you undo or clear it. */
 const CRITS = [
-  { t: '09:30', who: 'MAYA LIN', room: '204', st: 'ON TIME' }, { t: '10:15', who: 'JO PARK', room: '118', st: 'DELAYED' },
-  { t: '11:00', who: 'ARI SOTO', room: '204', st: 'ON TIME' }, { t: '13:30', who: 'BEN WEI', room: '310', st: 'BOARDING' }, { t: '14:45', who: 'KAI EDO', room: '118', st: 'ON TIME' },
+  { id: 1, t: '09:30', who: 'MAYA LIN', room: '204', st: 'ON TIME' }, { id: 2, t: '10:15', who: 'JO PARK', room: '118', st: 'DELAYED' },
+  { id: 3, t: '11:00', who: 'ARI SOTO', room: '204', st: 'ON TIME' }, { id: 4, t: '13:30', who: 'BEN WEI', room: '310', st: 'BOARDING' }, { id: 5, t: '14:45', who: 'KAI EDO', room: '118', st: 'ON TIME' },
 ]
+const title = (s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
 export function Board() {
   const [rows, setRows] = useState(CRITS)
   const [by, setBy] = useState('t')
   const [pick, setPick] = useState(null)
-  const pr = usePrinter()
   const sorted = [...rows].sort((a, b) => (a[by] < b[by] ? -1 : a[by] > b[by] ? 1 : 0))
-  const remove = (r) => {
-    const before = rows
-    setRows((x) => x.filter((y) => y !== r)); setPick(null)
-    pr.print(['REMOVED', `${r.who} · ${r.t} · RM ${r.room}`, now()], { undo: () => setRows(before) })
-  }
+  const cur = rows.find((r) => r.id === pick)
+  const set = (id, patch) => setRows((x) => x.map((r) => (r.id === id ? { ...r, ...patch } : r)))
   return (
     <div className="lst">
       <div className="lst-sort" role="group" aria-label="Sort by">
@@ -244,74 +255,87 @@ export function Board() {
         <div className="lst-row is-head" aria-hidden="true"><span>TIME</span><span>STUDENT</span><span>ROOM</span><span>STATUS</span></div>
         {Array.from({ length: CRITS.length }, (_, i) => {
           const r = sorted[i]
+          const st = r.was ? 'CANCELLED' : r.st
           return (
-            <div key={i} className={`lst-row ${r && pick === r ? 'is-pick' : ''}`} role="listitem">
-              <button type="button" className="lst-hit" disabled={!r} onClick={() => setPick(pick === r ? null : r)} aria-label={r ? `${r.who}, ${r.t}, room ${r.room}, ${r.st}` : 'empty'} />
-              <Flap board text={r?.t ?? ''} len={5} /><Flap board text={r?.who ?? ''} len={9} /><Flap board text={r?.room ?? ''} len={3} />
-              <Flap board text={r?.st ?? ''} len={8} className={r?.st === 'DELAYED' ? 'is-warn' : r?.st === 'BOARDING' ? 'is-accent' : ''} />
-              {r && pick === r && (
-                <span className="lst-tag"><Tag show place="right"><b>{r.who.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}</b><span>Thesis crit · 30 min · Room {r.room}</span>
-                  <span className="row"><button type="button" className="btn is-small is-danger" onClick={() => remove(r)}>Remove</button></span></Tag></span>
-              )}
+            <div key={i} className={`lst-row ${pick === r.id ? 'is-pick' : ''} ${r.was ? 'is-off' : ''}`} role="listitem">
+              <button type="button" className="lst-hit" onClick={() => setPick(pick === r.id ? null : r.id)} aria-label={`${r.who}, ${r.t}, room ${r.room}, ${st}`} />
+              <Flap board text={r.t} len={5} /><Flap board text={r.who} len={9} /><Flap board text={r.room} len={3} />
+              <Flap board text={st} len={9} className={st === 'DELAYED' || st === 'CANCELLED' ? 'is-warn' : st === 'BOARDING' ? 'is-accent' : ''} />
             </div>
           )
         })}
       </div>
-      <div className="printer is-left"><Slips printer={pr} /></div>
+      <div className="lst-detail" aria-live="polite">
+        {!cur && <span className="dim">Pick a row for its details.</span>}
+        {cur && !cur.was && <><span><b>{title(cur.who)}</b> · Thesis crit · 30 min · Room {cur.room} · {cur.t}</span><button type="button" className="btn is-small is-danger" onClick={() => set(cur.id, { was: true })}>Cancel crit</button></>}
+        {cur && cur.was && <><span><b>{title(cur.who)}</b> cancelled · the {cur.t} slot in Room {cur.room} is free</span><button type="button" className="btn is-small" onClick={() => set(cur.id, { was: false })}>Undo</button></>}
+      </div>
     </div>
   )
 }
 
-/* ================= 06 · Menus =================
-   The menu is a ticket. Pointing at an item flips its consequence onto the stub; choosing tears the ticket and prints a receipt. */
+/* ================= 06 · Menus · consequence column =================
+   Like the shortcut column of a desktop menu, every item states its consequence on the right: how many, where, how long
+   you can undo. Nothing to point at to find out. After you choose, the file itself reports its new state, with undo,
+   because the file is what changed. */
 const MENU = [
-  { id: 'dup', icon: IC.copy, name: 'Duplicate', fact: 'MAKES "BRIEF COPY"', done: ['DUPLICATED', 'Brief copy · in /Studio'] },
-  { id: 'move', icon: IC.move, name: 'Move to…', fact: '6 FOLDERS', done: ['MOVED', 'Brief · to /Archive 2026'] },
-  { id: 'share', icon: IC.link, name: 'Copy link', fact: 'ANYONE AT ARTCENTER', done: ['LINK COPIED', 'Anyone at ArtCenter can view'] },
-  { id: 'del', icon: IC.trash, name: 'Delete', fact: '2.4 MB · UNDO 30 DAYS', done: ['DELETED', 'Brief · 2.4 MB · in Trash 30 days'], danger: true },
+  { id: 'dup', icon: IC.copy, name: 'Duplicate', fact: 'as "Brief copy"', done: 'Duplicated as "Brief copy" in /Studio' },
+  { id: 'move', icon: IC.move, name: 'Move to Archive', fact: '/Archive 2026', done: 'Moved to /Archive 2026' },
+  { id: 'share', icon: IC.link, name: 'Copy link', fact: 'ArtCenter can view', done: 'Link copied · anyone at ArtCenter can view' },
+  { id: 'del', icon: IC.trash, name: 'Delete', fact: 'undo for 30 days', done: 'In Trash · deleted for good on Jan 3', danger: true },
 ]
 export function Ticket() {
   const [open, setOpen] = useState(false)
   const [hot, setHot] = useState(0)
-  const pr = usePrinter()
-  const list = useRef(null)
+  const [did, setDid] = useState(null)
+  const list = useRef(null), btn = useRef(null)
   useEffect(() => { if (open) list.current?.querySelectorAll('[role=menuitem]')[hot]?.focus() }, [open, hot])
-  const choose = (m) => { setOpen(false); pr.print([m.done[0], m.done[1], now()], { tone: m.danger ? 'danger' : undefined, undo: () => {} }) }
+  useEffect(() => {
+    if (!open) return
+    const off = (e) => { if (!list.current?.contains(e.target) && !btn.current?.contains(e.target)) setOpen(false) }
+    document.addEventListener('pointerdown', off)
+    return () => document.removeEventListener('pointerdown', off)
+  }, [open])
+  const choose = (m) => { setOpen(false); setDid(m); btn.current?.focus() }
   return (
     <div className="mn">
-      <div className="file-card"><span className="file-ic">{li(IC.file)}</span><span><b>Brief</b><br /><span className="dim small">Edited 5 min ago · 2.4 MB</span></span>
-        <span className="mn-anchor printer">
-          <button type="button" className="icon-btn" aria-haspopup="menu" aria-expanded={open} aria-label="More actions" onClick={() => { setOpen((o) => !o); setHot(0) }}>{li(IC.more)}</button>
+      <div className={`file-card ${did?.danger ? 'is-gone' : ''}`}>
+        <span className="file-ic">{li(IC.file)}</span>
+        <span className="file-t"><b>Brief</b>
+          <span className={`file-m ${did ? 'is-did' : ''}`} aria-live="polite">{did ? <>{did.done} · <button type="button" className="link-btn" onClick={() => setDid(null)}>Undo</button></> : 'Edited 5 min ago · 2.4 MB · /Studio'}</span>
+        </span>
+        <span className="mn-anchor">
+          <button ref={btn} type="button" className="icon-btn" aria-haspopup="menu" aria-expanded={open} aria-label="More actions" onClick={() => { setOpen((o) => !o); setHot(0) }}>{li(IC.more)}</button>
           {open && (
-            <div className="ticket" role="menu" ref={list} onKeyDown={(e) => {
+            <div className="menu" role="menu" ref={list} onKeyDown={(e) => {
               const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]
               if (d) { e.preventDefault(); setHot((h) => (h + d + MENU.length) % MENU.length) }
-              if (e.key === 'Escape') setOpen(false)
+              if (e.key === 'Escape') { setOpen(false); btn.current?.focus() }
             }}>
               {MENU.map((m, i) => (
-                <button key={m.id} type="button" role="menuitem" tabIndex={i === hot ? 0 : -1} className={`ticket-item ${m.danger ? 'is-danger' : ''} ${i === hot ? 'is-hot' : ''}`}
-                  onPointerEnter={() => setHot(i)} onClick={() => choose(m)}>{li(m.icon)}{m.name}</button>
+                <button key={m.id} type="button" role="menuitem" tabIndex={i === hot ? 0 : -1} className={`menu-item ${m.danger ? 'is-danger' : ''} ${i === hot ? 'is-hot' : ''}`}
+                  onPointerEnter={() => setHot(i)} onClick={() => choose(m)}>{li(m.icon)}<span>{m.name}</span><span className="menu-fact">{m.fact}</span></button>
               ))}
-              <div className="ticket-stub"><Flap text={MENU[hot].fact} len={21} /></div>
             </div>
           )}
-          <Slips printer={pr} />
         </span>
       </div>
     </div>
   )
 }
 
-/* ================= 07 · Toolbars =================
-   Pointing at a tool draws a dimension line down to what it will change, with the count. Using it says what it did on the toolbar's own board. */
+/* ================= 07 · Toolbars · dimension line =================
+   A format tool changes a measurable span of text, so it is marked the way a technical drawing marks a span: a line from
+   the tool to the selection, labelled with the count and the key. Using it changes the text itself; one line in the
+   toolbar names what was done, in place. */
 const TOOLS = [
-  { id: 'b', icon: IC.bold, name: 'Bold', key: '⌘B', did: 'BOLDED' }, { id: 'i', icon: IC.italic, name: 'Italic', key: '⌘I', did: 'ITALICIZED' },
-  { id: 'l', icon: IC.link, name: 'Link', key: '⌘K', did: 'LINKED' }, { id: 'q', icon: IC.quote, name: 'Quote', key: '⌘⇧9', did: 'QUOTED' },
+  { id: 'b', icon: IC.bold, name: 'Bold', key: '⌘B', did: 'Bolded' }, { id: 'i', icon: IC.italic, name: 'Italic', key: '⌘I', did: 'Italicized' },
+  { id: 'l', icon: IC.link, name: 'Link', key: '⌘K', did: 'Linked' }, { id: 'q', icon: IC.quote, name: 'Quote', key: '⌘⇧9', did: 'Quoted' },
 ]
 export function Editor() {
   const [hot, setHot] = useState(null)
   const [fx, setFx] = useState({})
-  const [msg, setMsg] = useState('3 WORDS SELECTED')
+  const [msg, setMsg] = useState('3 words selected')
   const box = useRef(null), sel = useRef(null)
   const [geo, setGeo] = useState(null)
   const measure = (id) => {
@@ -319,7 +343,7 @@ export function Editor() {
     if (!b || !s || !t) return setGeo(null)
     setGeo({ x: t.left + t.width / 2 - b.left, y0: t.bottom - b.top + 4, y1: s.top - b.top - 4, sx: s.left - b.left, sw: s.width })
   }
-  const use = (t) => { setFx((f) => ({ ...f, [t.id]: !f[t.id] })); setMsg(`${fx[t.id] ? 'UN' : ''}${t.did} 3 WORDS`) }
+  const use = (t) => { setFx((f) => ({ ...f, [t.id]: !f[t.id] })); setMsg(`${fx[t.id] ? 'Removed ' + t.name.toLowerCase() + ' from' : t.did} 3 words`) }
   return (
     <div className="ed" ref={box} onPointerLeave={() => setHot(null)}>
       <div className="ed-bar" role="toolbar" aria-label="Formatting">
@@ -328,7 +352,7 @@ export function Editor() {
             onPointerEnter={() => { setHot(t.id); measure(t.id) }} onFocus={() => { setHot(t.id); measure(t.id) }} onBlur={() => setHot(null)} onClick={() => use(t)}>{li(t.icon)}</button>
         ))}
         <span className="ed-sep" />
-        <Flap text={msg} len={21} className="ed-msg" />
+        <span className="ed-msg" aria-live="polite"><Fact text={msg} faces={['Removed italic from 3 words']} /></span>
       </div>
       <p className="ed-text">The final review is on <span ref={sel} className={`ed-sel ${fx.b ? 'fx-b' : ''} ${fx.i ? 'fx-i' : ''} ${fx.l ? 'fx-l' : ''} ${fx.q ? 'fx-q' : ''}`}>Thursday at noon</span> in room 204. Bring printed boards and the prototype on a laptop.</p>
       {hot && geo && (
@@ -341,8 +365,11 @@ export function Editor() {
   )
 }
 
-/* ================= 08 · Buttons =================
-   Hover flips the label to the consequence; pressing prints a receipt. A destructive button measures what it will remove and stamps when it is done. */
+/* ================= 08 · Buttons · the label states the consequence =================
+   A label is the last thing you read before you act, so it says the consequence: "Send to 3", "Delete 24 MB".
+   Each kind of button confirms in the form that fits what it did:
+   Send is a transaction, so it leaves a receipt as proof. Delete shows your storage before and after, then the button
+   itself becomes Restore, because undo belongs where you pressed. Copy is trivial, so it only says it worked. */
 export function SendBtn() {
   const [st, setSt] = useState('idle')
   const [hov, setHov] = useState(false)
@@ -357,7 +384,7 @@ export function SendBtn() {
   return (
     <span className="printer">
       <button type="button" className="btn is-primary" onPointerEnter={() => setHov(true)} onPointerLeave={() => setHov(false)} onFocus={() => setHov(true)} onBlur={() => setHov(false)} onClick={go}>
-        {li(st === 'sent' ? IC.check : IC.send)}<Flap text={label} len={9} />
+        {li(st === 'sent' ? IC.check : IC.send)}<Fact text={label} faces={['Sending…', 'Send to 3']} />
       </button>
       <Slips printer={pr} />
     </span>
@@ -366,32 +393,33 @@ export function SendBtn() {
 export function DeleteBtn() {
   const [hov, setHov] = useState(false)
   const [gone, setGone] = useState(false)
-  const pr = usePrinter()
+  const USED = 64, FREE = 24
   return (
-    <span className="del">
-      <span className="printer">
-        <button type="button" className="btn is-danger" disabled={gone} onPointerEnter={() => setHov(true)} onPointerLeave={() => setHov(false)} onFocus={() => setHov(true)} onBlur={() => setHov(false)}
-          onClick={() => { setGone(true); setHov(false); pr.print(['DELETED', '12 files · 24 MB', `${now()} · in Trash 30 days`], { tone: 'danger', undo: () => setGone(false) }) }}>
-          {li(IC.trash)}<Flap text={gone ? 'Deleted' : hov ? 'Delete 24 MB' : 'Delete 12 files'} len={15} />
-        </button>
-        <Slips printer={pr} />
-      </span>
-      <span className={`del-meter ${hov ? 'is-on' : ''}`} aria-hidden="true"><Ruler value={24} max={64} tone="danger" marks={8} label="24 of 64 MB freed" /></span>
-      <Stamp text="DELETED" tone="danger" show={gone} className="del-stamp" />
-    </span>
+    <div className={`del ${hov && !gone ? 'is-hov' : ''} ${gone ? 'is-gone' : ''}`}>
+      <div className="store" aria-hidden="true">
+        <span className="store-keep" style={{ width: `${((USED - FREE) / USED) * 100}%` }} />
+        <span className="store-cut" style={{ width: `${(FREE / USED) * 100}%` }} />
+      </div>
+      <p className="store-say" aria-live="polite"><Fact text={gone ? `${USED - FREE} of 100 MB used · 24 MB freed` : hov ? `${USED} → ${USED - FREE} MB of 100 MB used` : `${USED} of 100 MB used`} faces={['40 of 100 MB used · 24 MB freed']} /></p>
+      <button type="button" className={`btn ${gone ? '' : 'is-danger'}`} onPointerEnter={() => setHov(true)} onPointerLeave={() => setHov(false)} onFocus={() => setHov(true)} onBlur={() => setHov(false)}
+        onClick={() => { setGone((g) => !g); setHov(false) }}>
+        {li(gone ? IC.back : IC.trash)}<Fact text={gone ? 'Restore 12 files' : hov ? 'Delete 24 MB' : 'Delete 12 files'} faces={['Restore 12 files']} />
+      </button>
+    </div>
   )
 }
 export function CopyBtn() {
   const [c, setC] = useState(false)
   useEffect(() => { if (!c) return; const t = setTimeout(() => setC(false), 1800); return () => clearTimeout(t) }, [c])
-  return <button type="button" className="btn is-quiet" onClick={() => { setC(true); navigator.clipboard?.writeText(location.href).catch(() => {}) }}>{li(c ? IC.check : IC.link)}<Flap text={c ? 'Copied' : 'Copy link'} len={9} /></button>
+  return <button type="button" className="btn is-quiet" onClick={() => { setC(true); navigator.clipboard?.writeText(location.href).catch(() => {}) }}>{li(c ? IC.check : IC.link)}<Fact text={c ? 'Copied' : 'Copy link'} faces={['Copy link']} /></button>
 }
 
-/* ================= 09 · Navigation =================
-   The sidebar's counts are flaps; pointing at one says what it counts. */
+/* ================= 09 · Navigation · counts that name themselves =================
+   A bare "12" makes you guess what it counts. Pointing at it finishes the sentence, "12 new", in the same place,
+   so the label never moves. Where you are is shown by the slab on the item, not by anything extra. */
 const NAV = [
-  { id: 'inbox', icon: IC.inbox, name: 'Inbox', n: '12', more: '12 NEW' }, { id: 'drafts', icon: IC.draft, name: 'Drafts', n: '3', more: '3 OPEN' },
-  { id: 'sent', icon: IC.send, name: 'Sent', n: '', more: 'LAST 14:02' }, { id: 'arch', icon: IC.archive, name: 'Archive', n: '', more: '2,140' },
+  { id: 'inbox', icon: IC.inbox, name: 'Inbox', n: '12', more: '12 new' }, { id: 'drafts', icon: IC.draft, name: 'Drafts', n: '3', more: '3 unsent' },
+  { id: 'sent', icon: IC.send, name: 'Sent', n: '', more: 'last 14:02' }, { id: 'arch', icon: IC.archive, name: 'Archive', n: '', more: '2,140 threads' },
 ]
 const TABS = [{ id: 'home', icon: IC.home, name: 'Home' }, { id: 'mail', icon: IC.mail, name: 'Mail', n: '12' }, { id: 'docs', icon: IC.file, name: 'Docs' }, { id: 'me', icon: IC.user, name: 'You' }]
 export function Sidebar() {
@@ -402,7 +430,7 @@ export function Sidebar() {
       {NAV.map((it) => (
         <button key={it.id} type="button" className={`nav-item ${v === it.id ? 'is-sel' : ''}`} aria-current={v === it.id ? 'page' : undefined}
           onPointerEnter={() => setHot(it.id)} onPointerLeave={() => setHot(null)} onFocus={() => setHot(it.id)} onBlur={() => setHot(null)} onClick={() => setV(it.id)}>
-          {li(it.icon)}<span>{it.name}</span><Flap text={hot === it.id ? it.more : it.n} len={10} align="right" className="nav-n" />
+          {li(it.icon)}<span>{it.name}</span><span className="nav-n"><Fact text={hot === it.id ? it.more : it.n} faces={[it.more]} align="right" /></span>
         </button>
       ))}
     </nav>
@@ -418,60 +446,5 @@ export function TabBar() {
         </button>
       ))}
     </div>
-  )
-}
-
-/* ================= 10 · Text input =================
-   The field counts on a board as you type, checks, and stamps the answer. Submitting prints a receipt of what you entered. */
-const TAKEN = ['ben', 'admin', 'maya', 'dan']
-export function SignUp() {
-  const [name, setName] = useState('')
-  const [st, setSt] = useState('empty')
-  const [pw, setPw] = useState('')
-  const pr = usePrinter(5200)
-  useEffect(() => {
-    if (!name) { setSt('empty'); return }
-    if (!/^[a-z0-9_]{3,20}$/i.test(name)) { setSt('bad'); return }
-    setSt('check')
-    const t = setTimeout(() => setSt(TAKEN.includes(name.toLowerCase()) ? 'taken' : 'free'), 700)
-    return () => clearTimeout(t)
-  }, [name])
-  const score = Math.min(4, (pw.length >= 8) + (pw.length >= 12) + /[0-9]/.test(pw) + /[^a-z0-9]/i.test(pw))
-  const crack = ['INSTANTLY', '2 MINUTES', '3 DAYS', '40 YEARS', '1,000+ YEARS'][score]
-  const ok = st === 'free' && score >= 2
-  return (
-    <form className="ti" onSubmit={(e) => { e.preventDefault(); if (ok) pr.print(['ACCOUNT CREATED', `@${name.toLowerCase()}`, `password: ${'•'.repeat(pw.length)}`, now()], { undo: () => { setName(''); setPw('') } }) }}>
-      <label className="field">
-        <span className="label">Username</span>
-        <span className={`field-box is-${st}`}>
-          <span className="field-at">@</span>
-          <input value={name} onChange={(e) => setName(e.target.value.slice(0, 20))} placeholder="yourname" autoComplete="off" spellCheck={false} aria-describedby="u-fact" />
-          <Flap text={`${name.length}/20`} len={5} align="right" className="field-count" />
-        </span>
-        <span className="field-fact" id="u-fact">
-          <Flap text={{ empty: '3 TO 20 LETTERS OR DIGITS', bad: 'LETTERS, DIGITS AND _ ONLY', check: 'CHECKING…', taken: 'SOMEONE HAS IT', free: 'IT IS YOURS' }[st]} len={26} />
-          {st === 'free' && <Stamp text="AVAILABLE" className="field-stamp" />}
-          {st === 'taken' && <Stamp text="TAKEN" tone="danger" className="field-stamp" />}
-        </span>
-      </label>
-      <label className="field">
-        <span className="label">Password</span>
-        <span className="field-box"><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="8 or more" autoComplete="new-password" /></span>
-        <Ruler value={pw ? score + 1 : 0} max={5} marks={5} tone={score >= 2 ? 'accent' : 'danger'} />
-        <span className="field-fact"><Flap text={pw ? `TO CRACK: ${crack}` : 'LONGER IS STRONGER'} len={24} /></span>
-      </label>
-      <span className="printer"><button type="submit" className="btn is-primary" disabled={!ok}>{li(IC.user)}<Flap text={ok ? `Create @${name.toLowerCase()}` : 'Create account'} len={26} /></button><Slips printer={pr} /></span>
-    </form>
-  )
-}
-export function Search() {
-  const ALL = ['Brief.pdf', 'Board crit notes', 'Bold type tests', 'Budget 2026', 'Book cover v3', 'Booking · Room 204']
-  const [q, setQ] = useState('')
-  const hits = q ? ALL.filter((x) => x.toLowerCase().includes(q.toLowerCase())) : []
-  return (
-    <label className="field">
-      <span className="field-box">{li(IC.search)}<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search files" aria-label="Search files" />
-        <Flap text={q ? `${hits.length} FOUND` : ''} len={8} align="right" className="field-count" /></span>
-    </label>
   )
 }
