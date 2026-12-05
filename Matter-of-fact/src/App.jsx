@@ -93,30 +93,61 @@ const LIST = [
 ]
 const RULES = [['Tell ahead', 'Before you act, the thing says what will happen.'], ['Confirm after', 'After you act, it says what did, and lets you undo.'], ['Never move what you read', 'Words change in place, inside a fixed width.'], ['Quiet by default', 'Ink, paper and one amber. Objects appear only to carry a fact.']]
 
+/* home: every component, live on one page. A board along the top says which one you are at and jumps to any of them;
+   each name flips in as it comes into view. The full page (spec, variations) is one link away. */
+function Specimen({ c, seen }) {
+  return (
+    <section id={c.id} className={`spec-row-live ${seen ? 'is-seen' : ''}`} aria-labelledby={`h-${c.id}`}>
+      <div className="sp-side">
+        <span className="sp-n"><Flap board text={seen ? c.n : ''} len={2} /></span>
+        <h2 id={`h-${c.id}`} className="sp-name"><Flap text={seen ? c.name.toUpperCase() : ''} len={17} stagger={18} /></h2>
+        <p className="sp-line">{c.line}</p>
+        <dl className="sp-facts">
+          <div><dt>Tells ahead</dt><dd>{c.ahead}</dd></div>
+          <div><dt>Confirms after</dt><dd>{c.after}</dd></div>
+        </dl>
+        <p className="sp-meta mono dim">{c.object.toUpperCase()} · W{String(c.week).padStart(2, '0')}</p>
+        <a className="sp-more" href={`?c=${c.id}`}>Variations and spec →</a>
+      </div>
+      <div className="stage sp-stage"><c.Hero /></div>
+    </section>
+  )
+}
+
 function Home() {
-  const [hot, setHot] = useState(null)
   const [ready, setReady] = useState(false)
+  const [seen, setSeen] = useState([])
+  const [at, setAt] = useState(null)
   useEffect(() => { const t = setTimeout(() => setReady(true), 80); document.title = 'Matter-of-fact'; return () => clearTimeout(t) }, [])
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) setSeen((v) => (v.includes(e.target.id) ? v : [...v, e.target.id])) })
+    }, { rootMargin: '0px 0px -15% 0px' })
+    const near = new IntersectionObserver((es) => {
+      const hit = es.filter((e) => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top)[0]
+      if (hit) setAt(hit.target.id)
+    }, { rootMargin: '-35% 0px -55% 0px' })
+    LIST.forEach((c) => { const el = document.getElementById(c.id); if (el) { io.observe(el); near.observe(el) } })
+    return () => { io.disconnect(); near.disconnect() }
+  }, [])
+  const cur = LIST.find((c) => c.id === at)
   return (
     <main className="home">
       <header className="home-head">
         <p className="mono dim">IXD-404 · FINAL COLLECTION · FALL 2026</p>
         <h1><Flap text={ready ? 'MATTER-OF-FACT' : ''} len={14} board stagger={40} /></h1>
-        <p className="home-line">Ten interface components that treat information like the objects that have always carried it plainly: boards that flip, receipts that print, tags that hang, rulers that measure, stamps that land.</p>
+        <p className="home-line">Ten interface components that treat information like the objects that have always carried it plainly: boards that flip, receipts that print, tags that hang, rulers that measure, stamps that land. Every one is live below: use it.</p>
       </header>
       <section className="rules">{RULES.map(([k, v], i) => <div key={k}><span className="mono dim">{String(i + 1).padStart(2, '0')}</span><h2>{k}</h2><p>{v}</p></div>)}</section>
-      <div className="dep" role="list" aria-label="Components">
-        <div className="dep-row is-head" aria-hidden="true"><span>NO</span><span>COMPONENT</span><span>OBJECT</span><span>WEEK</span><span>STATUS</span></div>
-        {LIST.map((c, i) => (
-          <a key={c.id} href={`?c=${c.id}`} role="listitem" className="dep-row" onPointerEnter={() => setHot(c.id)} onPointerLeave={() => setHot(null)} onFocus={() => setHot(c.id)} onBlur={() => setHot(null)}>
-            <Flap board text={ready ? c.n : ''} len={2} stagger={i * 30} />
-            <Flap board text={ready ? c.name.toUpperCase() : ''} len={17} stagger={18} />
-            <Flap text={ready ? c.object.toUpperCase() : ''} len={22} className="dep-obj" />
-            <Flap text={ready ? `W${String(c.week).padStart(2, '0')}` : ''} len={3} className="dim" />
-            <Flap board text={ready ? (hot === c.id ? 'OPEN →' : 'READY') : ''} len={6} className={hot === c.id ? 'is-accent' : ''} />
-          </a>
-        ))}
-      </div>
+      <nav className="jump" aria-label="Components">
+        <span className="jump-now"><Flap board text={cur ? cur.name.toUpperCase() : 'SCROLL'} len={17} stagger={12} /></span>
+        <span className="jump-ns">
+          {LIST.map((c) => (
+            <a key={c.id} href={`#${c.id}`} className={at === c.id ? 'is-on' : ''} aria-current={at === c.id ? 'true' : undefined} title={c.name}>{c.n}</a>
+          ))}
+        </span>
+      </nav>
+      <div className="specimens">{LIST.map((c) => <Specimen key={c.id} c={c} seen={seen.includes(c.id)} />)}</div>
       <footer className="foot mono dim"><a href="../">← All weekly studies</a><span>Ben Wei · ArtCenter · Dan Park</span></footer>
     </main>
   )

@@ -467,3 +467,34 @@ a.dep-row:hover, a.dep-row:focus-visible { background: rgba(255,255,255,.04); ou
 @media (prefers-reduced-motion: reduce) {
   .cp *, .cp *::before, .cp *::after, .cp-box::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* ================= home: every component live ================= */
+html { scroll-behavior: smooth; }
+.jump { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 -32px 8px; padding: 12px 32px; background: rgba(11,11,10,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.jump-now { font-size: 14px; }
+.jump-ns { display: flex; gap: 2px; }
+.jump-ns a { display: grid; place-items: center; width: 32px; height: 28px; border-radius: 6px; font: 500 12px/1 var(--mono); color: var(--dim); text-decoration: none; transition: background-color 120ms ease-out, color 120ms ease-out; }
+.jump-ns a:hover { background: var(--raised); color: var(--text); }
+.jump-ns a.is-on { background: var(--accent); color: var(--paper-ink); }
+.specimens { display: grid; }
+.spec-row-live { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; padding: 56px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+.sp-side { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.sp-n { font-size: 14px; }
+.sp-name { margin: 0; font-size: 22px; line-height: 1.2; }
+.sp-line { margin: 0; font-size: 14px; line-height: 22px; color: #cfcfcb; }
+.sp-facts { display: grid; gap: 10px; margin: 4px 0 0; }
+.sp-facts dt { font: 500 11px/16px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.sp-facts dd { margin: 2px 0 0; font-size: 13px; line-height: 20px; }
+.sp-meta { margin: 4px 0 0; font-size: 11px; letter-spacing: .08em; }
+.sp-more { margin-top: auto; padding-top: 8px; font-size: 13px; color: var(--dim); text-decoration: none; }
+.sp-more:hover { color: var(--accent); }
+.sp-stage { min-height: 360px; padding: 64px 24px 120px; }
+@media (max-width: 860px) {
+  .spec-row-live { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 40px 0; }
+  .sp-more { margin-top: 0; }
+  .sp-stage { min-width: 0; overflow-x: auto; place-items: center start; padding: 56px 16px 120px; }
+  .sp-stage > * { margin-inline: auto; }
+  .jump { margin: 0 -16px 8px; padding: 10px 16px; }
+  .jump-now { display: none; }
+  .jump-ns { overflow-x: auto; }
+}
