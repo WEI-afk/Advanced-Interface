@@ -1,4 +1,6 @@
-import { MfLoader, InLoader, MoLoader, Live, STATES } from './tones.jsx'
+import { useEffect, useState } from 'react'
+import { MfLoader, InLoader, MoLoader, STATES } from './tones.jsx'
+import { GAMES, useDownload } from './engine.jsx'
 
 const TONES = [
   {
@@ -38,39 +40,73 @@ const TONES = [
   },
 ]
 
+const MODES = ['Live', ...STATES.map(([k]) => k)]
+
+/* One component, alone in the middle of the screen. Everything else is a control: which tone, which state,
+   focus on or off, slow motion, restart, and the spec on demand. */
 export default function App() {
+  const fromHash = () => Math.max(0, TONES.findIndex((t) => `#${t.id}` === location.hash))
+  const [ti, setTi] = useState(fromHash)
+  const [mode, setMode] = useState('Live')
+  const [focus, setFocus] = useState(true)
+  const [slow, setSlow] = useState(false)
+  const [spec, setSpec] = useState(false)
+  const [press, setPress] = useState(false)
+  const [toast, setToast] = useState(null)
+  const t = TONES[ti]
+  const d = useDownload(GAMES[0], mode === 'Live' && !spec, 0.18, slow ? 0.25 : 1)
+  const x = mode === 'Live' ? d.x : STATES.find(([k]) => k === mode)[1]
+
+  useEffect(() => { history.replaceState(null, '', `#${t.id}`) }, [t.id])
+  const doA = () => {
+    if (mode !== 'Live' || !focus) return
+    setPress(true); setTimeout(() => setPress(false), 140)
+    if (d.x.phase === 'ready') { setToast(`Starting ${d.x.title}`); setTimeout(() => setToast(null), 1800) } else d.a()
+  }
+  useEffect(() => {
+    const k = (e) => {
+      if (e.target.closest('button, input')) return
+      if (e.key === 'Escape') setSpec(false)
+      else if (e.key === 'Enter' || e.key === ' ' || e.key === 'a') { e.preventDefault(); doA() }
+    }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  })
+
   return (
-    <main className="page">
-      <header className="hero">
-        <p className="eyebrow">Final · Console · Study 01</p>
-        <h1>Loaders, three tones</h1>
-        <p className="lede">One component: a game download on a living-room console. Same function in every tone. It downloads, installs, can be paused, and A plays it when ready. Only the tone changes.</p>
-        <nav className="jump">{TONES.map((t) => <a key={t.id} href={`#${t.id}`}><span>{t.n}</span>{t.name}</a>)}</nav>
-      </header>
-      {TONES.map((t) => (
-        <section key={t.id} id={t.id} className={`tone t-${t.id}`}>
-          <div className="tone-head">
-            <span className="tone-n">{t.n}</span>
-            <h2>{t.name}</h2>
-            <p>{t.line}</p>
-          </div>
-          <Live C={t.C} />
-          <h3 className="sub">Focus</h3>
-          <div className="pair">
-            <figure><div className="cell"><t.C x={STATES[1][1]} focused={false} /></div><figcaption>Resting</figcaption></figure>
-            <figure><div className="cell"><t.C x={STATES[1][1]} /></div><figcaption>Focused</figcaption></figure>
-          </div>
-          <h3 className="sub">States</h3>
-          <div className="states">
-            {STATES.map(([k, x]) => <figure key={k}><div className="cell"><t.C x={x} /></div><figcaption>{k}</figcaption></figure>)}
-          </div>
-          <div className="tone-body">
-            <dl className="why">{t.why.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            <dl className="spec">{t.spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          </div>
-        </section>
-      ))}
-      <footer className="foot"><a href="../">← Advanced Interface</a><span>One component · three tones</span></footer>
-    </main>
+    <div className={`view t-${t.id} ${slow ? 'is-slow' : ''}`}>
+      <nav className="tones" aria-label="Tone">
+        {TONES.map((o, i) => <button key={o.id} type="button" className={i === ti ? 'is-on' : ''} aria-pressed={i === ti} onClick={() => setTi(i)}>{o.name}</button>)}
+      </nav>
+      <p className="keyhint">{mode === 'Live' && focus ? <><kbd>Enter</kbd> is A</> : mode === 'Live' ? 'Focus is off' : `Still · ${mode}`}</p>
+
+      <div className="center">
+        <t.C x={x} focused={focus} onA={doA} press={press} />
+        {toast && <span className="toast" role="status">{toast}</span>}
+      </div>
+
+      <div className="dock">
+        <div className="seg" role="group" aria-label="State">
+          {MODES.map((m) => <button key={m} type="button" className={m === mode ? 'is-on' : ''} aria-pressed={m === mode} onClick={() => setMode(m)}>{m}</button>)}
+        </div>
+        <label className="chip"><input type="checkbox" checked={focus} onChange={(e) => setFocus(e.target.checked)} /><span>Focus</span></label>
+        <label className="chip"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /><span>Slow motion</span></label>
+        <button type="button" className="chip" onClick={() => { setMode('Live'); d.reset() }}>Restart</button>
+        <button type="button" className="chip" onClick={() => setSpec(true)}>Spec</button>
+      </div>
+
+      {spec && (
+        <div className="sheet-wrap" onClick={() => setSpec(false)}>
+          <section className="sheet" role="dialog" aria-label={`${t.name} spec`} onClick={(e) => e.stopPropagation()}>
+            <header><h2>{t.name} <span>Loaders · console · px at 1×</span></h2><button type="button" className="chip" onClick={() => setSpec(false)}>Close</button></header>
+            <p className="sheet-line">{t.line}</p>
+            <div className="sheet-cols">
+              <div><h3>Why</h3><dl className="why">{t.why.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+              <div><h3>Spec</h3><dl className="spec">{t.spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
   )
 }

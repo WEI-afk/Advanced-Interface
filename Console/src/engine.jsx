@@ -129,14 +129,14 @@ export const gb = (x) => x.toFixed(1)
 export const mins = (m) => (m < 1 ? 'under 1 min' : `${Math.ceil(m)} min`)
 
 /* One download on its own, for showing the component by itself. Same rules as the queue. */
-export function useDownload(g, live, start = 0.18) {
+export function useDownload(g, live, start = 0.18, speed = 1) {
   const fresh = () => ({ ...g, done: g.size * start, phase: 'down', inst: 0, readyAt: null })
   const [x, setX] = useState(fresh)
   useEffect(() => {
     if (!live || (x.phase !== 'down' && x.phase !== 'install')) return
     let id, t = performance.now()
     const tick = (now) => {
-      const dt = Math.min(0.1, (now - t) / 1000); t = now
+      const dt = Math.min(0.1, (now - t) / 1000) * speed; t = now
       setX((y) => {
         if (y.phase === 'down') { const done = Math.min(y.size, y.done + RATE * TIME * dt * 0.5); return done >= y.size ? { ...y, done, phase: 'install', inst: 0 } : { ...y, done } }
         if (y.phase === 'install') { const inst = Math.min(1, y.inst + dt / INSTALL); return inst >= 1 ? { ...y, inst, phase: 'ready', readyAt: clock() } : { ...y, inst } }
@@ -146,7 +146,7 @@ export function useDownload(g, live, start = 0.18) {
     }
     id = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(id)
-  }, [live, x.phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [live, x.phase, speed]) // eslint-disable-line react-hooks/exhaustive-deps
   const a = () => setX((y) => (y.phase === 'down' ? { ...y, phase: 'paused' } : y.phase === 'paused' ? { ...y, phase: 'down' } : y))
   return { x, a, reset: () => setX(fresh()) }
 }
