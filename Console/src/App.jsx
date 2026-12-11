@@ -1,38 +1,40 @@
-import { MatterOfFact, Intimate, Monumental } from './tones.jsx'
+import { MfLoader, InLoader, MoLoader, Live, STATES } from './tones.jsx'
 
 const TONES = [
   {
-    id: 'mf', n: '01', name: 'Matter-of-fact', C: MatterOfFact,
-    line: 'The honest console. It says exactly what is happening, in numbers, before you press anything.',
+    id: 'mf', n: '01', name: 'Matter-of-fact', C: MfLoader,
+    line: 'A measuring instrument. It says how much has arrived, how long is left, and what A will do, before you press it.',
     why: [
-      ['Pump counter', 'Gigabytes count up and minutes count down on rolling wheels, with the rate printed beside them, so the transfer reads like a fuel pump: the most trusted progress display in daily life.'],
-      ['The fact that matters', 'The ruler marks the moment the game becomes playable, not just 100%. That is what a player is really waiting for.'],
-      ['A says what it does', '"Pause · keeps 31.6 GB" instead of "Pause". Every row is a sentence with numbers: Queued, starts after Tidewater, 9 min.'],
-      ['Focus', 'Ink on paper: the chosen row inverts. No glow, no scale, because the information is the highlight.'],
+      ['The pill is a ruler', 'One tick per 2.5% of the game, lit up to where the download is. A ruler can be read at a glance from across a room; a smooth bar has to be judged.'],
+      ['Counter wheels', 'The amount that has arrived rolls on wheels, like a fuel pump. The last wheel spins at the speed of the transfer, so you can see the rate.'],
+      ['The tick that matters', 'The tick where the game becomes playable is taller and yellow. That moment, not 100%, is what a player is waiting for.'],
+      ['A states the result', '"Pause · keeps 29.7 GB" instead of "Pause", so you know nothing is lost before you press.'],
+      ['Focus', 'A plain ring and a slightly lighter card. No glow and no scale: the information is the highlight.'],
     ],
-    spec: [['Frame', '1920 × 1080 · safe margin 96'], ['Type', 'Inter 28 / 36 rows · Geist Mono 600 112 wheels · Inter 30 / 42 sentence'], ['Colour', 'ink #0B0B0A · paper #F4F4F2 · signal #FFC531'], ['Focus', 'row inverts to paper, 160 ms'], ['Ruler', '16 high · marks at "playable" and "installed", labelled'], ['Motion', 'wheels turn with the transfer; minutes roll backwards']],
+    spec: [['Card', '480 wide · padding 24 · radius 24 · #141413, focused #1A1A19 with a 3 ring #F4F4F2'], ['Name', 'Inter Semi Bold 20 / 24 · unit Geist Mono 500 14, #8E8E8A'], ['Pill', '64 high · radius 32 · #232322 · padding 0 12 0 24'], ['Value', 'Geist Mono 600 26 · wheels 0.72 em wide'], ['Ticks', '40 × 2 wide, 20 high · lit #F4F4F2, unlit #3E3E3B · playable tick 32 high #FFC531'], ['Head', '2 × 44 line with a 10 wide pointer, #FFC531'], ['Button', '40 circle · paper on ink · icon 24, stroke 2'], ['Foot', 'Inter 14 / 20 · tabular figures']],
   },
   {
-    id: 'in', n: '02', name: 'Intimate', C: Intimate,
-    line: 'Late at night on the sofa. One lamp, one game, a quiet voice.',
+    id: 'in', n: '02', name: 'Intimate', C: InLoader,
+    line: 'A small lit window in a dark room. Quiet, warm, close.',
     why: [
-      ['The lamp', 'The room is dark and one warm light hangs over the game you are looking at. Moving the choice slides the lamp, slowly, like turning your head.'],
-      ['Coming into the light', 'A game starts in shadow and brightens with every gigabyte that arrives. You can see how far along it is without reading anything.'],
-      ['A close voice', 'Whole sentences, lower case, said the way someone next to you would: "About 6 minutes more. 31 of 48 gigabytes are home."'],
-      ['The ember', 'A small glowing point travels along a hair-thin thread: progress as a fuse burning gently, never a loud bar.'],
+      ['Coming into the light', 'The cover starts in shadow and brightens with every gigabyte that arrives. How far along it is can be seen without reading.'],
+      ['The lamp is the focus', 'When the card has focus a warm lamp hangs over it. Without focus it rests in the dark, like the rest of the room.'],
+      ['A close voice', 'Two short sentences said the way someone next to you would: "About 6 minutes more. 29 of 48 gigabytes are home."'],
+      ['The ember', 'Progress is a hair-thin thread with a glowing point at its tip, like a fuse burning slowly, never a loud bar.'],
+      ['Soft hints', 'Lower case, and A is named for the feeling: "pause for now", "carry on".'],
     ],
-    spec: [['Frame', '1920 × 1080 · warm black #0E0A08'], ['Type', 'Instrument Serif 64 italic title · Instrument Serif 40 / 52 voice · Inter 20 hints'], ['Colour', 'lamp #FFB36B at 22% · text #F3E6D6 · dim #8C7B6B'], ['Focus', 'lamp slides and card grows to 640 × 360, 700 ms, ease (0.3, 0, 0, 1)'], ['Light', 'cover brightness 0.18 → 1 and saturation 0.2 → 1 with progress'], ['Thread', '2 high · ember 10 with a 24 glow']],
+    spec: [['Card', '420 wide · radius 20 · #15100C'], ['Art', '420 × 220 · brightness 0.18 → 1 and saturation 0.2 → 1 with progress'], ['Title', 'Instrument Serif Italic 32 / 36 · #F3E6D6'], ['Voice', 'Instrument Serif 22 / 28 · second line 17 / 24, #AD9A87'], ['Thread', '2 high · fill #FFB36B at 55% · ember 8 with a 20 glow'], ['Focus', 'lamp: radial #FFB36B at 35% over the art · outer glow 60 · 700 ms'], ['Rest', 'opacity 0.5 · no lamp'], ['Hint', 'Inter 14 · key 28 circle, 1.5 ring, Instrument Serif Italic']],
   },
   {
-    id: 'mo', n: '03', name: 'Monumental', C: Monumental,
-    line: 'Seen from across the room, the game is the whole wall.',
+    id: 'mo', n: '03', name: 'Monumental', C: MoLoader,
+    line: 'A standing slab. The game is the face; the percent is cut into it.',
     why: [
-      ['The wall', 'The chosen game fills the entire screen. From three metres away the art is the first thing you read.'],
-      ['A numeral like a lock gate', 'The percent stands as tall as a door and fills from the floor up like water rising. Paused, it drains to an outline.'],
-      ['Slabs', 'The queue stands at the right as tall slabs, each filled to its own level. The chosen one rises.'],
-      ['Weight', 'Moves are heavy and slow: a 1.2 s push-in when the choice changes, never a bounce.'],
+      ['The art is the face', 'The whole slab is the game. From three metres away, the art is the first thing you read.'],
+      ['A numeral like a lock gate', 'The percent is taller than the title and fills from the floor up, like water rising in a lock.'],
+      ['Words when there is no number', 'NEXT, INSTALL and READY replace the numeral, cut in the same size.'],
+      ['Weight', 'Focus raises the slab 16 and brings its colour back over 800 ms, never a bounce. Without focus it stands grey.'],
     ],
-    spec: [['Frame', '1920 × 1080 · full-bleed art, shade to 85% black at the foot'], ['Type', 'Big Shoulders Display 900 · numeral 520 / 440 · title 120 · facts 28 caps, tracking 0.12 em'], ['Colour', 'white #FFFFFF · empty numeral 12% white with 2 stroke'], ['Focus', 'slab rises 48, art pushes in from 1.08 to 1, 1200 ms'], ['Slabs', '150 × 300 · radius 6 · fill from the bottom'], ['Words', 'READY and INSTALL replace the numeral when there is no percent to show']],
+    spec: [['Slab', '280 × 440 · radius 8 · full-bleed art, shade to 85% black at the foot'], ['Title', 'Big Shoulders Display 900 · 44 / 40 caps'], ['Numeral', 'Big Shoulders Display 900 · 200 / 160 · filled #FFF to the percent, 12% above · 2 stroke'], ['Facts', 'Big Shoulders Display 600 · 16 caps · tracking 0.12 em'], ['Focus', '4 ring #FFF · lift 16 · 800 ms, ease (0.2, 0, 0, 1)'], ['Rest', 'grayscale 0.8 · brightness 0.5'], ['Hint', 'key 30 circle, white · label 16 caps']],
   },
 ]
 
@@ -42,25 +44,33 @@ export default function App() {
       <header className="hero">
         <p className="eyebrow">Final · Console · Study 01</p>
         <h1>Loaders, three tones</h1>
-        <p className="lede">The same download queue on a living-room console, said three ways. The function is identical in all three: one download at a time, install after, a game can be paused, and A plays it when ready. Only the tone changes.</p>
-        <p className="how"><kbd>Click a screen</kbd> then use <kbd>↑</kbd><kbd>↓</kbd> to choose, <kbd>Enter</kbd> for A and <kbd>Esc</kbd> for B. The pointer works too.</p>
+        <p className="lede">One component: a game download on a living-room console. Same function in every tone. It downloads, installs, can be paused, and A plays it when ready. Only the tone changes.</p>
         <nav className="jump">{TONES.map((t) => <a key={t.id} href={`#${t.id}`}><span>{t.n}</span>{t.name}</a>)}</nav>
       </header>
       {TONES.map((t) => (
-        <section key={t.id} id={t.id} className="tone">
+        <section key={t.id} id={t.id} className={`tone t-${t.id}`}>
           <div className="tone-head">
             <span className="tone-n">{t.n}</span>
             <h2>{t.name}</h2>
             <p>{t.line}</p>
           </div>
-          <t.C />
+          <Live C={t.C} />
+          <h3 className="sub">Focus</h3>
+          <div className="pair">
+            <figure><div className="cell"><t.C x={STATES[1][1]} focused={false} /></div><figcaption>Resting</figcaption></figure>
+            <figure><div className="cell"><t.C x={STATES[1][1]} /></div><figcaption>Focused</figcaption></figure>
+          </div>
+          <h3 className="sub">States</h3>
+          <div className="states">
+            {STATES.map(([k, x]) => <figure key={k}><div className="cell"><t.C x={x} /></div><figcaption>{k}</figcaption></figure>)}
+          </div>
           <div className="tone-body">
             <dl className="why">{t.why.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
             <dl className="spec">{t.spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           </div>
         </section>
       ))}
-      <footer className="foot"><a href="../">← Advanced Interface</a><span>Same function · three tones</span></footer>
+      <footer className="foot"><a href="../">← Advanced Interface</a><span>One component · three tones</span></footer>
     </main>
   )
 }
