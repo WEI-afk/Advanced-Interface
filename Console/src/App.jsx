@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MfLoader, InLoader, MoLoader, STATES } from './tones.jsx'
+import { MfLoader, InLoader, MoLoader, PlLoader, STATES } from './tones.jsx'
 import { GAMES, useDownload } from './engine.jsx'
 
 const TONES = [
@@ -38,6 +38,18 @@ const TONES = [
     ],
     spec: [['Slab', '280 × 440 · radius 8 · full-bleed art, shade to 85% black at the foot'], ['Title', 'Big Shoulders Display 900 · 44 / 40 caps'], ['Numeral', 'Big Shoulders Display 900 · 200 / 160 · filled #FFF to the percent, 12% above · 2 stroke'], ['Facts', 'Big Shoulders Display 600 · 16 caps · tracking 0.12 em'], ['Focus', '4 ring #FFF · lift 16 · 800 ms, ease (0.2, 0, 0, 1)'], ['Rest', 'grayscale 0.8 · brightness 0.5'], ['Hint', 'key 30 circle, white · label 16 caps']],
   },
+  {
+    id: 'pl', n: '04', name: 'Playful', C: PlLoader,
+    line: 'The download is a caterpillar crawling home. Its length is the progress.',
+    why: [
+      ['Length is progress', 'The caterpillar grows one segment for every tenth of the game, and the newest segment swells as it arrives. You read progress by how long it is, the way you would read a bar, only it is alive.'],
+      ['The road ahead is drawn', 'Empty dashed slots show how far it still has to crawl, so the end is always in sight. Playful, but nothing is hidden.'],
+      ['A flag where you can play', 'A small flag stands where the game becomes playable. The caterpillar passes it and the flag waves.'],
+      ['Every state is a mood', 'It wiggles while it eats, falls asleep when paused (with the gigabytes it saved), waits its turn in the queue, curls up to install and hops when ready.'],
+      ['Sticker focus', 'The card is a sticker: thick outline and a hard shadow. Focus peels it up with a springy tilt, the one place where the motion overshoots.'],
+    ],
+    spec: [['Card', '440 wide · padding 22 24 · radius 28 · #FFF6E0 · 3 outline #2B2340'], ['Shadow', 'hard, no blur · 4 4 at rest · 9 9 focused'], ['Focus', 'rotate −2°, scale 1.03 · spring (0.34, 1.56, 0.64, 1), 420 ms'], ['Type', 'Fredoka 700 24 title · Fredoka 600 20 line · Fredoka 500 15 facts'], ['Track', '10 slots, 34 apart · slot 30 circle, 2 dashed #2B2340 at 30%'], ['Segment', '30 circle · #7ED957, 3 outline · grows 0 → 1 as its tenth arrives · wave 1.2 s, 90 ms apart'], ['Head', '38 circle #FF6FA3 · eyes 9 · closed when paused'], ['Flag', 'at the playable point · #FFCF3F · waves once when passed'], ['Button', '40 high pill #2B2340, cream text · key 26 circle']],
+  },
 ]
 
 const MODES = ['Live', ...STATES.map(([k]) => k)]
@@ -58,6 +70,7 @@ export default function App() {
   const x = mode === 'Live' ? d.x : STATES.find(([k]) => k === mode)[1]
 
   useEffect(() => { history.replaceState(null, '', `#${t.id}`) }, [t.id])
+  useEffect(() => { const h = () => setTi(fromHash()); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const doA = () => {
     if (mode !== 'Live' || !focus) return
     setPress(true); setTimeout(() => setPress(false), 140)

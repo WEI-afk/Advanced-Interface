@@ -148,3 +148,44 @@ export function Live({ C, game = TIDE }) {
     </div>
   )
 }
+
+/* ======================= Playful =======================
+   The download is a caterpillar crawling home. It grows one segment for every tenth of the game, so its length is
+   the progress, and the empty dashed slots ahead show how far it still has to go. A little flag stands where the
+   game becomes playable. It wiggles while it eats, falls asleep when paused, waits its turn when queued, curls up
+   to install and hops when it is ready. The card is a sticker: thick outline, hard shadow, and focus peels it up
+   with a springy tilt. Every joke still carries a fact. */
+const SLOTS = 10
+const STEP = 34
+function plSay(x) {
+  const m = Math.ceil(minsOf(x))
+  if (x.phase === 'ready') return ["Ready! Let's play", `${gb(x.size)} GB, all here`]
+  if (x.phase === 'install') return ['Curling up to install…', 'about 1 min']
+  if (x.phase === 'paused') return ['Napping', x.done > 0 ? `${gb(x.done)} GB saved, nothing lost` : 'not started yet']
+  if (x.phase === 'queued') return [`Waiting behind ${x.ahead}`, `starts in ${m} min`]
+  return [`${m} min to go!`, `${gb(x.done)} of ${gb(x.size)} GB · 90 MB/s`]
+}
+const plA = (x) => (x.phase === 'ready' ? 'Play!' : x.phase === 'paused' ? 'Wake up' : x.phase === 'install' ? 'Hang on' : 'Pause')
+export function PlLoader({ x, focused = true, onA, press }) {
+  const p = x.phase === 'install' || x.phase === 'ready' ? 1 : x.done / x.size
+  const L = p * (SLOTS - 1)
+  const flag = x.playable ? (x.playable / x.size) * (SLOTS - 1) : null
+  const [l1, l2] = plSay(x)
+  return (
+    <div className={`pll ${focused ? 'is-focus' : ''} is-${x.phase}`}>
+      <div className="pll-top"><span className="pll-name">{x.title}</span><span className="pll-pct">{Math.floor(p * 100)}%</span></div>
+      <div className="pll-track" aria-hidden="true">
+        {Array.from({ length: SLOTS }, (_, k) => <i key={`s${k}`} className="pll-slot" style={{ left: k * STEP }} />)}
+        {flag != null && <span className={`pll-flag ${L >= flag ? 'is-passed' : ''}`} style={{ left: flag * STEP + 14 }}><b>play here!</b></span>}
+        {Array.from({ length: SLOTS - 1 }, (_, k) => k < L && <i key={`b${k}`} className="pll-seg" style={{ left: k * STEP, '--k': k, '--g': Math.min(1, L - k) }} />)}
+        <span className="pll-head" style={{ left: L * STEP }}>
+          <i className="pll-eye" /><i className="pll-eye" />
+          {x.phase === 'paused' && <b className="pll-z">z<small>z</small></b>}
+        </span>
+      </div>
+      <p className="pll-l1">{l1}</p>
+      <p className="pll-l2">{l2}</p>
+      <button type="button" className={`pll-a ${press ? 'is-down' : ''}`} onClick={onA} tabIndex={-1} disabled={x.phase === 'install'}><kbd>A</kbd>{plA(x)}</button>
+    </div>
+  )
+}
